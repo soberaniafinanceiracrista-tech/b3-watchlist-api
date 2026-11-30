@@ -3,25 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>B3 & Cripto Watchlist</title>
+    <title>Watchlist B3, EUA & Cripto</title>
     <style>
         /* COLE O BLOCO 2 (CSS) AQUI DENTRO */
     </style>
 </head>
 <body>
 
-    <h1>📈 Watchlist B3 & Cripto</h1>
+    <div class="top-bar">
+        <h1>📈 Watchlist B3, EUA & Cripto</h1>
+        <div class="market-tickers">
+            <div class="ticker-pill">
+                <span class="pill-label">USD/BRL</span>
+                <span class="pill-value" id="hdrUsdValor">Carregando...</span>
+                <span class="pill-var" id="hdrUsdVar"></span>
+            </div>
+            <div class="ticker-pill">
+                <span class="pill-label">BTC/BRL</span>
+                <span class="pill-value" id="hdrBtcValor">Carregando...</span>
+                <span class="pill-var" id="hdrBtcVar"></span>
+            </div>
+        </div>
+    </div>
 
     <div class="card">
         <div class="form-row">
-            <input type="text" id="tickersInput" placeholder="Ativo (ex: PETR4, BTC)" />
+            <input type="text" id="tickersInput" placeholder="Ativo (ex: PETR4, AAPL, BRK.B, SGOV, BTC)" />
             <input type="text" inputmode="decimal" id="qtdInput" placeholder="Qtd (ex: 10 ou 0.05)" />
             <input type="email" id="emailInput" placeholder="E-mail (salva carteira)" />
             <button id="btnConsultar" onclick="consultar()">Salvar / Consultar</button>
             <button class="btn-sec" onclick="carregarCarteira()">Carregar E-mail</button>
         </div>
         <div class="info-text">
-            Informe a quantidade (inteira ou fracionária). Clique no ícone <strong>✎</strong> na tabela para editar a quantidade de um ativo salvo.
+            Ativos dos EUA são convertidos automaticamente para BRL. Clique no ícone <strong>✎</strong> na tabela para editar a quantidade de um ativo salvo.
         </div>
 
         <div id="historicoContainer" style="margin-top: 14px; display: none;">
@@ -41,7 +55,7 @@
                 <tr>
                     <th>Ativo</th>
                     <th class="num">Qtd.</th>
-                    <th class="num">Cotação</th>
+                    <th class="num">Cotação (BRL)</th>
                     <th class="num">Total Ativo</th>
                     <th class="num">Variação Dia</th>
                     <th class="num">Atualizado</th>
@@ -61,7 +75,6 @@
 </html>
 
 <style>
-
 body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background-color: #f8f9fa;
@@ -70,7 +83,45 @@ body {
     margin: 30px auto;
     padding: 0 16px;
 }
-h1 { font-size: 1.5rem; margin-bottom: 16px; }
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+h1 { font-size: 1.5rem; margin: 0; }
+.market-tickers {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+.ticker-pill {
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+}
+.pill-label {
+    font-weight: 700;
+    color: #5f6368;
+    font-size: 0.8rem;
+}
+.pill-value {
+    font-weight: 700;
+    color: #202124;
+}
+.pill-var {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
 .card {
     background: #fff;
     border: 1px solid #dadce0;
@@ -184,15 +235,16 @@ th { color: #5f6368; font-size: 0.85rem; font-weight: 600; }
 .info-text { font-size: 0.85rem; color: #5f6368; margin-top: 8px; }
 
 
+
 </style>
 
 <script>
-
 let historicoSessao = JSON.parse(sessionStorage.getItem('historicoTickers') || '[]');
 let carteiraAtual = [];
 let permiteEdicaoAtual = false;
 
 renderizarHistorico();
+carregarCotacoesCabecalho();
 
 ['tickersInput', 'qtdInput', 'emailInput'].forEach(id => {
     document.getElementById(id).addEventListener('keypress', e => {
@@ -200,14 +252,64 @@ renderizarHistorico();
     });
 });
 
-function formatarMoeda(valor) {
+function formatarMoeda(valor, casasDecimais = 2) {
     if (valor == null) return 'N/D';
-    return Number(valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    return Number(valor).toLocaleString('pt-BR', {
+        style: 'currency',
+        currency: 'BRL',
+        minimumFractionDigits: casasDecimais,
+        maximumFractionDigits: casasDecimais
+    });
 }
 
 function formatarQuantidade(qtd) {
     if (qtd == null) return '1';
     return Number(qtd).toLocaleString('pt-BR', { maximumFractionDigits: 8 });
+}
+
+function formatarDataHora(isoString) {
+    if (!isoString) return '-';
+    const dt = new Date(isoString);
+    const data = dt.toLocaleDateString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    });
+    const hora = dt.toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+    return data + ' ' + hora;
+}
+
+function aplicarVariacaoElemento(el, variacao) {
+    if (variacao == null) {
+        el.innerText = '';
+        el.className = 'pill-var';
+        return;
+    }
+    const v = Number(variacao);
+    const classe = v > 0 ? 'alta' : (v < 0 ? 'baixa' : 'neutro');
+    const sinal = v > 0 ? '+' : '';
+    el.className = 'pill-var ' + classe;
+    el.innerText = sinal + v.toFixed(2).replace('.', ',') + '%';
+}
+
+async function carregarCotacoesCabecalho() {
+    try {
+        const resp = await fetch('/api/carteira/mercado');
+        if (!resp.ok) return;
+        const dados = await resp.json();
+
+        document.getElementById('hdrUsdValor').innerText = formatarMoeda(dados.usdBrl, 4);
+        aplicarVariacaoElemento(document.getElementById('hdrUsdVar'), dados.variacaoUsdBrl);
+
+        document.getElementById('hdrBtcValor').innerText = formatarMoeda(dados.btcBrl, 2);
+        aplicarVariacaoElemento(document.getElementById('hdrBtcVar'), dados.variacaoBtcBrl);
+    } catch (e) {
+        document.getElementById('hdrUsdValor').innerText = 'N/D';
+        document.getElementById('hdrBtcValor').innerText = 'N/D';
+    }
 }
 
 async function consultar(tickerClicado = null) {
@@ -251,6 +353,7 @@ async function consultar(tickerClicado = null) {
         }
         const resumo = await resp.json();
         renderizarCarteira(resumo, Boolean(email));
+        carregarCotacoesCabecalho();
         if (!tickerClicado) {
             tickersField.value = '';
             qtdField.value = '';
@@ -395,9 +498,7 @@ function renderizarCarteira(resumo, permiteExcluir) {
             varHtml = '<span class="badge ' + classe + '">' + sinal + v.toFixed(2).replace('.', ',') + '%</span>';
         }
 
-        const dataHora = a.atualizadoEm
-            ? new Date(a.atualizadoEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-            : '-';
+        const dataHora = formatarDataHora(a.atualizadoEm);
 
         const acoes = permiteExcluir
             ? '<button class="btn-icon" title="Editar quantidade" onclick="ativarEdicaoInline(\'' + a.ticker + '\', ' + a.quantidade + ')">✎</button>' +
@@ -415,6 +516,7 @@ function renderizarCarteira(resumo, permiteExcluir) {
         '</tr>';
     }).join('');
 }
+
 
 
 </script>

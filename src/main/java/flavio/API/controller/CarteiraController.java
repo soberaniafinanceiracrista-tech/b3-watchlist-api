@@ -2,6 +2,7 @@ package flavio.API.controller;
 
 import flavio.API.dto.AdicionarTickerRequest;
 import flavio.API.dto.ResumoCarteiraDTO;
+import flavio.API.dto.CabecalhoCotacoesDTO;
 import flavio.API.service.CarteiraService;
 import flavio.API.service.CotacaoService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -35,6 +36,10 @@ public class CarteiraController {
     public ResponseEntity<ResumoCarteiraDTO> listarCarteira(@RequestParam(required = false) String email) {
         return ResponseEntity.ok(carteiraService.listarCarteira(email));
     }
+@GetMapping("/mercado")
+public ResponseEntity<CabecalhoCotacoesDTO> obterCotacoesMercado() {
+    return ResponseEntity.ok(cotacaoService.obterCotacoesCabecalho());
+}
 
     @DeleteMapping("/ativos/{ticker}")
     @Operation(summary = "Remove um ticker da carteira do e-mail informado")
