@@ -5,6 +5,7 @@ import flavio.API.service.CotacaoService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -15,6 +16,8 @@ import org.springframework.web.bind.annotation.*;
 public class CotacaoController {
 
     private final CotacaoService cotacaoService;
+
+    
 
     @PostMapping("/atualizar/{ticker}")
     @Operation(summary = "Atualiza manualmente a cotação de um ticker (ex: PETR4 ou BTC)")
@@ -32,4 +35,8 @@ public class CotacaoController {
         cotacaoService.atualizarTodasCotacoes();
         return ResponseEntity.ok("Atualização em lote concluída.");
     }
+
+    
+
+
 }

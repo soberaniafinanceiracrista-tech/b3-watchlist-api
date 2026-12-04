@@ -56,7 +56,7 @@ public class CotacaoService {
         this.twelveDataApiKey = twelveDataApiKey;
 
         this.brapiClient = RestClient.builder()
-                .baseUrl("https://brapi.dev")
+                .baseUrl("https://brapi.dev/api/quote/")
                 .defaultHeader("Authorization", "Bearer " + brapiToken)
                 .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
                 .defaultHeader("User-Agent", "b3-watchlist-api/1.0")
