@@ -1,5 +1,6 @@
 package flavio.API.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import flavio.API.dto.BinanceTickerDto;
 import flavio.API.dto.BrapiResponse;
 import flavio.API.dto.CabecalhoCotacoesDTO;
@@ -9,11 +10,11 @@ import flavio.API.repository.CarteiraItemRepository;
 import flavio.API.repository.CotacaoRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
-import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -37,6 +38,7 @@ public class CotacaoService {
     );
 
     private static final String TICKER_USD_BRL = "USD/BRL";
+    private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final RestClient brapiClient;
     private final RestClient binanceClient;
@@ -48,24 +50,26 @@ public class CotacaoService {
     public CotacaoService(CotacaoRepository cotacaoRepository,
                           CarteiraItemRepository carteiraItemRepository,
                           @Value("${brapi.token}") String brapiToken,
-                          @Value("${twelvedata.api-key}") String twelveDataApiKey) {
+                          @Value("${twelvedata.api-key:}") String twelveDataApiKey) {
         this.cotacaoRepository = cotacaoRepository;
         this.carteiraItemRepository = carteiraItemRepository;
         this.twelveDataApiKey = twelveDataApiKey;
 
         this.brapiClient = RestClient.builder()
-        .baseUrl("https://brapi.dev")
-        .defaultHeader("Authorization", "Bearer " + brapiToken)
-        .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)   // <-- força JSON
-        .defaultHeader("User-Agent", "Mozilla/5.0 (compatible; b3-watchlist-api/1.0)")
-        .build();
+                .baseUrl("https://brapi.dev")
+                .defaultHeader("Authorization", "Bearer " + brapiToken)
+                .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
+                .defaultHeader("User-Agent", "b3-watchlist-api/1.0")
+                .build();
 
         this.binanceClient = RestClient.builder()
                 .baseUrl("https://api.binance.com")
+                .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
                 .build();
 
         this.twelveDataClient = RestClient.builder()
                 .baseUrl("https://api.twelvedata.com")
+                .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
                 .build();
     }
 
@@ -99,11 +103,13 @@ public class CotacaoService {
 
     public CabecalhoCotacoesDTO obterCotacoesCabecalho() {
         Cotacao usd = cotacaoRepository.findById(TICKER_USD_BRL)
-                .filter(c -> c.getAtualizadoEm() != null && c.getAtualizadoEm().isAfter(OffsetDateTime.now().minusMinutes(15)))
+                .filter(c -> c.getAtualizadoEm() != null
+                        && c.getAtualizadoEm().isAfter(OffsetDateTime.now().minusMinutes(15)))
                 .orElseGet(this::atualizarUsdBrl);
 
         Cotacao btc = cotacaoRepository.findById("BTC")
-                .filter(c -> c.getAtualizadoEm() != null && c.getAtualizadoEm().isAfter(OffsetDateTime.now().minusMinutes(5)))
+                .filter(c -> c.getAtualizadoEm() != null
+                        && c.getAtualizadoEm().isAfter(OffsetDateTime.now().minusMinutes(5)))
                 .orElseGet(() -> buscarESalvarCripto("BTC"));
 
         return new CabecalhoCotacoesDTO(
@@ -136,7 +142,8 @@ public class CotacaoService {
 
     private BigDecimal obterTaxaUsdBrl() {
         return cotacaoRepository.findById(TICKER_USD_BRL)
-                .filter(c -> c.getAtualizadoEm() != null && c.getAtualizadoEm().isAfter(OffsetDateTime.now().minusMinutes(15)))
+                .filter(c -> c.getAtualizadoEm() != null
+                        && c.getAtualizadoEm().isAfter(OffsetDateTime.now().minusMinutes(15)))
                 .map(Cotacao::getPrecoAtual)
                 .orElseGet(() -> {
                     Cotacao nova = atualizarUsdBrl();
@@ -145,6 +152,10 @@ public class CotacaoService {
     }
 
     public Cotacao atualizarUsdBrl() {
+        if (twelveDataApiKey == null || twelveDataApiKey.isBlank()) {
+            log.warn("TWELVEDATA_API_KEY não configurada — pulando atualização de USD/BRL");
+            return cotacaoRepository.findById(TICKER_USD_BRL).orElse(null);
+        }
         try {
             TwelveDataQuoteDto response = twelveDataClient.get()
                     .uri(uriBuilder -> uriBuilder
@@ -173,6 +184,10 @@ public class CotacaoService {
     }
 
     private Cotacao buscarESalvarAcaoEUA(String symbol) {
+        if (twelveDataApiKey == null || twelveDataApiKey.isBlank()) {
+            log.warn("TWELVEDATA_API_KEY não configurada — pulando consulta de {}", symbol);
+            return null;
+        }
         try {
             TwelveDataQuoteDto response = twelveDataClient.get()
                     .uri(uriBuilder -> uriBuilder
@@ -213,7 +228,7 @@ public class CotacaoService {
         try {
             BinanceTickerDto response = binanceClient.get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("/ticker/24hr")
+                            .path("/api/v3/ticker/24hr")
                             .queryParam("symbol", parBrl)
                             .build())
                     .retrieve()
@@ -237,43 +252,41 @@ public class CotacaoService {
         return null;
     }
 
-   private static final ObjectMapper MAPPER = new ObjectMapper();
+    private Cotacao buscarESalvarAcaoB3(String tickerLimpo) {
+        try {
+            String body = brapiClient.get()
+                    .uri(uriBuilder -> uriBuilder
+                            .path("/api/quote")            // <-- CORRIGIDO: com /api
+                            .queryParam("symbols", tickerLimpo)
+                            .build())
+                    .retrieve()
+                    .body(String.class);
 
-private Cotacao buscarESalvarAcaoB3(String tickerLimpo) {
-    try {
-        String body = brapiClient.get()
-                .uri(uriBuilder -> uriBuilder
-                        .path("/api/quote")                 // <-- note o /api
-                        .queryParam("symbols", tickerLimpo)
-                        .build())
-                .retrieve()
-                .body(String.class);
+            log.debug("Brapi raw [{}]: {}", tickerLimpo, body);
 
-        log.debug("Brapi raw [{}]: {}", tickerLimpo, body);
+            BrapiResponse response = MAPPER.readValue(body, BrapiResponse.class);
 
-        BrapiResponse response = MAPPER.readValue(body, BrapiResponse.class);
-
-        if (response != null && response.results() != null && !response.results().isEmpty()) {
-            var item = response.results().get(0);
-            if (item.data() != null) {
-                Cotacao cotacao = Cotacao.builder()
-                        .ticker(tickerLimpo)
-                        .precoAtual(item.data().regularMarketPrice())
-                        .variacaoDia(item.data().regularMarketChangePercent())
-                        .atualizadoEm(OffsetDateTime.now())
-                        .build();
-                cotacaoRepository.save(cotacao);
-                log.info("Cotação B3 salva para {}: R$ {} ({}%)",
-                        tickerLimpo, cotacao.getPrecoAtual(), cotacao.getVariacaoDia());
-                return cotacao;
+            if (response != null && response.results() != null && !response.results().isEmpty()) {
+                var item = response.results().get(0);
+                if (item.data() != null) {
+                    Cotacao cotacao = Cotacao.builder()
+                            .ticker(tickerLimpo)
+                            .precoAtual(item.data().regularMarketPrice())
+                            .variacaoDia(item.data().regularMarketChangePercent())
+                            .atualizadoEm(OffsetDateTime.now())
+                            .build();
+                    cotacaoRepository.save(cotacao);
+                    log.info("Cotação B3 salva para {}: R$ {} ({}%)",
+                            tickerLimpo, cotacao.getPrecoAtual(), cotacao.getVariacaoDia());
+                    return cotacao;
+                }
             }
+        } catch (Exception e) {
+            log.warn("Ativo B3 não encontrado ou erro ao consultar {}: {}", tickerLimpo, e.getMessage());
         }
-    } catch (Exception e) {
-        log.warn("Ativo B3 não encontrado ou erro ao consultar {}: {}", tickerLimpo, e.getMessage());
+        return null;
     }
-    return null;
-}
-    
+
     private void pausarEntreRequisicoes() {
         try {
             // 8 segundos garante respeito ao limite gratuito de 8 req/min da Twelve Data
