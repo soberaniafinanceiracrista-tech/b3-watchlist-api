@@ -58,11 +58,11 @@ public class CotacaoService {
                 .build();
 
         this.binanceClient = RestClient.builder()
-                .baseUrl("https://binance.vision")
+                .baseUrl("https://api.binance.com")
                 .build();
 
         this.twelveDataClient = RestClient.builder()
-                .baseUrl("https://twelvedata.com")
+                .baseUrl("https://api.twelvedata.com")
                 .build();
     }
 
