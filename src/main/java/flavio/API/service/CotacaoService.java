@@ -13,6 +13,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.http.MediaType;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -53,9 +54,11 @@ public class CotacaoService {
         this.twelveDataApiKey = twelveDataApiKey;
 
         this.brapiClient = RestClient.builder()
-                .baseUrl("https://brapi.dev")
-                .defaultHeader("Authorization", "Bearer " + brapiToken)
-                .build();
+        .baseUrl("https://brapi.dev")
+        .defaultHeader("Authorization", "Bearer " + brapiToken)
+        .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)   // <-- força JSON
+        .defaultHeader("User-Agent", "Mozilla/5.0 (compatible; b3-watchlist-api/1.0)")
+        .build();
 
         this.binanceClient = RestClient.builder()
                 .baseUrl("https://api.binance.com")
