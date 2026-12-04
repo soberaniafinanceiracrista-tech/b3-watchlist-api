@@ -237,37 +237,43 @@ public class CotacaoService {
         return null;
     }
 
-    private Cotacao buscarESalvarAcaoB3(String tickerLimpo) {
-        try {
-            BrapiResponse response = brapiClient.get()
-                    .uri(uriBuilder -> uriBuilder
-                            .path("/quote")
-                            .queryParam("symbols", tickerLimpo)
-                            .build())
-                    .retrieve()
-                    .body(BrapiResponse.class);
+   private static final ObjectMapper MAPPER = new ObjectMapper();
 
-            if (response != null && response.results() != null && !response.results().isEmpty()) {
-                var item = response.results().getFirst();
-                if (item.data() != null) {
-                    Cotacao cotacao = Cotacao.builder()
-                            .ticker(tickerLimpo)
-                            .precoAtual(item.data().regularMarketPrice())
-                            .variacaoDia(item.data().regularMarketChangePercent())
-                            .atualizadoEm(OffsetDateTime.now())
-                            .build();
-                    cotacaoRepository.save(cotacao);
-                    log.info("Cotação B3 salva para {}: R$ {} ({}%)",
-                            tickerLimpo, cotacao.getPrecoAtual(), cotacao.getVariacaoDia());
-                    return cotacao;
-                }
+private Cotacao buscarESalvarAcaoB3(String tickerLimpo) {
+    try {
+        String body = brapiClient.get()
+                .uri(uriBuilder -> uriBuilder
+                        .path("/api/quote")                 // <-- note o /api
+                        .queryParam("symbols", tickerLimpo)
+                        .build())
+                .retrieve()
+                .body(String.class);
+
+        log.debug("Brapi raw [{}]: {}", tickerLimpo, body);
+
+        BrapiResponse response = MAPPER.readValue(body, BrapiResponse.class);
+
+        if (response != null && response.results() != null && !response.results().isEmpty()) {
+            var item = response.results().get(0);
+            if (item.data() != null) {
+                Cotacao cotacao = Cotacao.builder()
+                        .ticker(tickerLimpo)
+                        .precoAtual(item.data().regularMarketPrice())
+                        .variacaoDia(item.data().regularMarketChangePercent())
+                        .atualizadoEm(OffsetDateTime.now())
+                        .build();
+                cotacaoRepository.save(cotacao);
+                log.info("Cotação B3 salva para {}: R$ {} ({}%)",
+                        tickerLimpo, cotacao.getPrecoAtual(), cotacao.getVariacaoDia());
+                return cotacao;
             }
-        } catch (RestClientException e) {
-            log.warn("Ativo B3 não encontrado ou erro ao consultar {}: {}", tickerLimpo, e.getMessage());
         }
-        return null;
+    } catch (Exception e) {
+        log.warn("Ativo B3 não encontrado ou erro ao consultar {}: {}", tickerLimpo, e.getMessage());
     }
-
+    return null;
+}
+    
     private void pausarEntreRequisicoes() {
         try {
             // 8 segundos garante respeito ao limite gratuito de 8 req/min da Twelve Data
