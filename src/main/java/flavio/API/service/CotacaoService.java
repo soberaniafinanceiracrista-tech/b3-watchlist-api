@@ -16,6 +16,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import flavio.API.dto.CoinGeckoPriceDto;
+import java.util.Map;
+
+
 import java.net.URI;
 import java.util.concurrent.atomic.AtomicReference;
 import java.math.BigDecimal;
@@ -32,18 +37,41 @@ public class CotacaoService {
     // Padrão B3: 4 letras + 1 ou 2 dígitos (ex: PETR4, MXRF11, AAPL34, PETR4F)
     private static final Pattern PADRAO_TICKER_B3 = Pattern.compile("^[A-Z]{4}\\d{1,2}[A-Z]?$");
 
-    // Principais criptoativos negociados em BRL na Binance
-    private static final Set<String> CRIPTOS_CONHECIDAS = Set.of(
-            "BTC", "ETH", "SOL", "BNB", "XRP", "ADA", "DOGE", "AVAX",
-            "DOT", "LINK", "MATIC", "POL", "LTC", "UNI", "ATOM", "NEAR",
-            "APT", "ARB", "OP", "SUI", "RENDER", "FET", "INJ", "USDT", "USDC"
+    // Substitua o antigo Set<String> CRIPTOS_CONHECIDAS por este Map:
+    private static final Map<String, String> COINGECKO_IDS = Map.ofEntries(
+            Map.entry("BTC", "bitcoin"),
+            Map.entry("ETH", "ethereum"),
+            Map.entry("SOL", "solana"),
+            Map.entry("BNB", "binancecoin"),
+            Map.entry("XRP", "ripple"),
+            Map.entry("ADA", "cardano"),
+            Map.entry("DOGE", "dogecoin"),
+            Map.entry("AVAX", "avalanche-2"),
+            Map.entry("DOT", "polkadot"),
+            Map.entry("LINK", "chainlink"),
+            Map.entry("MATIC", "matic-network"),
+            Map.entry("POL", "polygon-ecosystem-token"),
+            Map.entry("LTC", "litecoin"),
+            Map.entry("UNI", "uniswap"),
+            Map.entry("ATOM", "cosmos"),
+            Map.entry("NEAR", "near"),
+            Map.entry("APT", "aptos"),
+            Map.entry("ARB", "arbitrum"),
+            Map.entry("OP", "optimism"),
+            Map.entry("SUI", "sui"),
+            Map.entry("RENDER", "render-token"),
+            Map.entry("FET", "fetch-ai"),
+            Map.entry("INJ", "injective-protocol"),
+            Map.entry("USDT", "tether"),
+            Map.entry("USDC", "usd-coin")
     );
+
 
     private static final String TICKER_USD_BRL = "USD/BRL";
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
     private final RestClient brapiClient;
-    private final RestClient binanceClient;
+    private final RestClient coinGeckoClient;
     private final RestClient twelveDataClient;
     private final String twelveDataApiKey;
     private final CotacaoRepository cotacaoRepository;
@@ -52,6 +80,7 @@ public class CotacaoService {
     public CotacaoService(CotacaoRepository cotacaoRepository,
                           CarteiraItemRepository carteiraItemRepository,
                           @Value("${brapi.token}") String brapiToken,
+                          @Value("${coingecko.api-key:}") String coinGeckoApiKey,
                           @Value("${twelvedata.api-key:}") String twelveDataApiKey) {
         this.cotacaoRepository = cotacaoRepository;
         this.carteiraItemRepository = carteiraItemRepository;
@@ -64,10 +93,15 @@ public class CotacaoService {
                 .defaultHeader("User-Agent", "b3-watchlist-api/1.0")
                 .build();
 
-        this.binanceClient = RestClient.builder()
-                .baseUrl("https://api.binance.com")
-                .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
-                .build();
+
+       RestClient.Builder cgBuilder = RestClient.builder()
+                .baseUrl("https://api.coingecko.com")
+                .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE);
+        if (coinGeckoApiKey != null && !coinGeckoApiKey.isBlank()) {
+            cgBuilder.defaultHeader("x-cg-demo-api-key", coinGeckoApiKey);
+        }
+        this.coinGeckoClient = cgBuilder.build();
+
 
         this.twelveDataClient = RestClient.builder()
                 .baseUrl("https://api.twelvedata.com")
@@ -138,8 +172,8 @@ public class CotacaoService {
         return PADRAO_TICKER_B3.matcher(ticker).matches();
     }
 
-    private boolean isCriptoativo(String ticker) {
-        return CRIPTOS_CONHECIDAS.contains(ticker);
+       private boolean isCriptoativo(String ticker) {
+        return COINGECKO_IDS.containsKey(ticker);
     }
 
     private BigDecimal obterTaxaUsdBrl() {
@@ -224,23 +258,47 @@ public class CotacaoService {
         }
         return null;
     }
+//////
+//////
 
-    private Cotacao buscarESalvarCripto(String symbol) {
-        String parBrl = symbol + "BRL";
+        private Cotacao buscarESalvarCripto(String symbol) {
+        String coinId = COINGECKO_IDS.get(symbol);
+        if (coinId == null) {
+            log.warn("Criptoativo {} não mapeado no COINGECKO_IDS", symbol);
+            return null;
+        }
+
+        AtomicReference<String> urlConsultada = new AtomicReference<>("URL não montada");
+
         try {
-            BinanceTickerDto response = binanceClient.get()
+            String body = coinGeckoClient.get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("/api/v3/ticker/24hr")
-                            .queryParam("symbol", parBrl)
+                            .path("/api/v3/simple/price")
+                            .queryParam("ids", coinId)
+                            .queryParam("vs_currencies", "brl")
+                            .queryParam("include_24hr_change", "true")
                             .build())
+                    .httpRequest(request -> urlConsultada.set(request.getURI().toString()))
                     .retrieve()
-                    .body(BinanceTickerDto.class);
+                    .body(String.class);
 
-            if (response != null && response.lastPrice() != null) {
+            log.debug("CoinGecko raw [{} -> {}]: {}", symbol, coinId, body);
+
+            Map<String, CoinGeckoPriceDto> response = MAPPER.readValue(
+                    body, new TypeReference<Map<String, CoinGeckoPriceDto>>() {}
+            );
+
+            CoinGeckoPriceDto priceDto = response != null ? response.get(coinId) : null;
+
+            if (priceDto != null && priceDto.brl() != null) {
+                BigDecimal variacaoFormatada = priceDto.brl24hChange() != null
+                        ? priceDto.brl24hChange().setScale(2, RoundingMode.HALF_UP)
+                        : null;
+
                 Cotacao cotacao = Cotacao.builder()
                         .ticker(symbol)
-                        .precoAtual(response.lastPrice())
-                        .variacaoDia(response.priceChangePercent())
+                        .precoAtual(priceDto.brl())
+                        .variacaoDia(variacaoFormatada)
                         .atualizadoEm(OffsetDateTime.now())
                         .build();
                 cotacaoRepository.save(cotacao);
@@ -248,11 +306,14 @@ public class CotacaoService {
                         symbol, cotacao.getPrecoAtual(), cotacao.getVariacaoDia());
                 return cotacao;
             }
-        } catch (RestClientException e) {
-            log.warn("Erro ao consultar criptoativo {} na Binance: {}", symbol, e.getMessage());
+        } catch (Exception e) {
+            log.warn("Erro ao consultar criptoativo {} na URL [{}]: {}",
+                    symbol, urlConsultada.get(), e.getMessage());
         }
         return null;
     }
+
+    /////
     ////
 
        private Cotacao buscarESalvarAcaoB3(String tickerLimpo) {
