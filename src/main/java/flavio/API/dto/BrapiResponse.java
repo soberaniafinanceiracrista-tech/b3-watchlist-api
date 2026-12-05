@@ -1,17 +1,18 @@
 package flavio.API.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.math.BigDecimal;
 import java.util.List;
 
-public record BrapiResponse(List<BrapiQuoteItem> results) {
-
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record BrapiResponse(
+        List<BrapiQuoteItem> results
+) {
+    @JsonIgnoreProperties(ignoreUnknown = true)
     public record BrapiQuoteItem(
-        String symbol,
-        BrapiQuoteData data
-    ) {}
-
-    public record BrapiQuoteData(
-        BigDecimal regularMarketPrice,
-        BigDecimal regularMarketChangePercent
+            String symbol,
+            BigDecimal regularMarketPrice,
+            BigDecimal regularMarketChangePercent
     ) {}
 }
+

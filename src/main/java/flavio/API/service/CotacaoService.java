@@ -16,6 +16,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
+import java.net.URI;
+import java.util.concurrent.atomic.AtomicReference;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.OffsetDateTime;
@@ -56,7 +58,7 @@ public class CotacaoService {
         this.twelveDataApiKey = twelveDataApiKey;
 
         this.brapiClient = RestClient.builder()
-                .baseUrl("https://brapi.dev/api/quote/")
+                .baseUrl("https://brapi.dev")
                 .defaultHeader("Authorization", "Bearer " + brapiToken)
                 .defaultHeader("Accept", MediaType.APPLICATION_JSON_VALUE)
                 .defaultHeader("User-Agent", "b3-watchlist-api/1.0")
@@ -251,14 +253,17 @@ public class CotacaoService {
         }
         return null;
     }
+    ////
 
-    private Cotacao buscarESalvarAcaoB3(String tickerLimpo) {
+       private Cotacao buscarESalvarAcaoB3(String tickerLimpo) {
+        AtomicReference<String> urlConsultada = new AtomicReference<>("URL não montada");
+
         try {
             String body = brapiClient.get()
                     .uri(uriBuilder -> uriBuilder
-                            .path("/api/quote")            // <-- CORRIGIDO: com /api
-                            .queryParam("symbols", tickerLimpo)
-                            .build())
+                            .path("/api/quote/{ticker}")
+                            .build(tickerLimpo))
+                    .httpRequest(request -> urlConsultada.set(request.getURI().toString()))
                     .retrieve()
                     .body(String.class);
 
@@ -268,11 +273,11 @@ public class CotacaoService {
 
             if (response != null && response.results() != null && !response.results().isEmpty()) {
                 var item = response.results().get(0);
-                if (item.data() != null) {
+                if (item.regularMarketPrice() != null) {
                     Cotacao cotacao = Cotacao.builder()
                             .ticker(tickerLimpo)
-                            .precoAtual(item.data().regularMarketPrice())
-                            .variacaoDia(item.data().regularMarketChangePercent())
+                            .precoAtual(item.regularMarketPrice())
+                            .variacaoDia(item.regularMarketChangePercent())
                             .atualizadoEm(OffsetDateTime.now())
                             .build();
                     cotacaoRepository.save(cotacao);
@@ -282,10 +287,14 @@ public class CotacaoService {
                 }
             }
         } catch (Exception e) {
-            log.warn("Ativo B3 não encontrado ou erro ao consultar {}: {}", tickerLimpo, e.getMessage());
+            log.warn("Ativo B3 não encontrado ou erro ao consultar {} na URL [{}]: {}",
+                    tickerLimpo, urlConsultada.get(), e.getMessage());
         }
         return null;
     }
+
+
+    ///////
 
     private void pausarEntreRequisicoes() {
         try {
