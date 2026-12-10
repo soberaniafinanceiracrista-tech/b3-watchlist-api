@@ -7,6 +7,7 @@ import flavio.API.dto.SnapshotItemDTO;
 import flavio.API.dto.SnapshotResultadoDTO;
 import flavio.API.model.CarteiraSnapshot;
 import flavio.API.model.CarteiraSnapshotItem;
+import flavio.API.model.CarteiraItem;
 import flavio.API.model.Usuario;
 import flavio.API.repository.CarteiraItemRepository;
 import flavio.API.repository.CarteiraSnapshotItemRepository;
@@ -61,16 +62,26 @@ public class CarteiraSnapshotService {
 
         Set<String> tickersRecebidos = new HashSet<>();
         for (SnapshotAtivoRequest ativo : request.ativos()) {
-            if (ativo == null || ativo.ticker() == null || ativo.ticker().isBlank() || ativo.valor() == null
-                    || ativo.valor().compareTo(BigDecimal.ZERO) < 0) {
-                throw new IllegalArgumentException("Cada ativo deve ter ticker e valor válido carregado na tela.");
+            if (ativo == null || ativo.ticker() == null || ativo.ticker().isBlank()
+                    || ativo.quantidade() == null || ativo.quantidade().compareTo(BigDecimal.ZERO) <= 0
+                    || ativo.valor() == null || ativo.valor().compareTo(BigDecimal.ZERO) < 0) {
+                throw new IllegalArgumentException(
+                        "Cada ativo deve ter ticker, quantidade positiva e valor válido carregado na tela.");
             }
             String ticker = ativo.ticker().trim().toUpperCase(Locale.ROOT);
             if (!tickersRecebidos.add(ticker)) {
                 throw new IllegalArgumentException("Ticker duplicado no snapshot: " + ticker);
             }
-            if (carteiraItemRepository.findByUsuarioIdAndTickerIgnoreCase(usuario.getId(), ticker).isEmpty()) {
-                throw new IllegalArgumentException("O ativo " + ticker + " não pertence à carteira informada.");
+
+            CarteiraItem itemCarteira = carteiraItemRepository
+                    .findByUsuarioIdAndTickerIgnoreCase(usuario.getId(), ticker)
+                    .orElseThrow(() -> new IllegalArgumentException(
+                            "O ativo " + ticker + " não pertence à carteira informada."));
+
+            // Garante que quantidade e valor registrados correspondam ao estado atual salvo da carteira.
+            if (itemCarteira.getQuantidade().compareTo(ativo.quantidade()) != 0) {
+                throw new IllegalArgumentException(
+                        "A quantidade do ativo " + ticker + " mudou. Recarregue a carteira e tente novamente.");
             }
         }
 
@@ -78,13 +89,16 @@ public class CarteiraSnapshotService {
                 .usuario(usuario)
                 .dataSnapshot(hoje)
                 .build());
+
         List<CarteiraSnapshotItem> itens = request.ativos().stream()
                 .map(ativo -> CarteiraSnapshotItem.builder()
                         .snapshot(snapshot)
                         .ticker(ativo.ticker().trim().toUpperCase(Locale.ROOT))
+                        .quantidade(ativo.quantidade())
                         .valor(ativo.valor())
                         .build())
                 .toList();
+
         snapshotItemRepository.saveAll(itens);
         return new SnapshotResultadoDTO(true, "Snapshot da carteira registrado.", listarHistorico(usuario.getId()));
     }
@@ -102,11 +116,14 @@ public class CarteiraSnapshotService {
     private List<SnapshotHistoricoDTO> listarHistorico(java.util.UUID usuarioId) {
         return snapshotRepository.findByUsuarioIdOrderByDataSnapshotDesc(usuarioId).stream()
                 .map(snapshot -> {
-                    List<SnapshotItemDTO> ativos = snapshotItemRepository.findBySnapshotIdOrderByTickerAsc(snapshot.getId())
+                    List<SnapshotItemDTO> ativos = snapshotItemRepository
+                            .findBySnapshotIdOrderByTickerAsc(snapshot.getId())
                             .stream()
-                            .map(item -> new SnapshotItemDTO(item.getTicker(), item.getValor()))
+                            .map(item -> new SnapshotItemDTO(
+                                    item.getTicker(), item.getQuantidade(), item.getValor()))
                             .toList();
-                    BigDecimal total = ativos.stream().map(SnapshotItemDTO::valor)
+                    BigDecimal total = ativos.stream()
+                            .map(SnapshotItemDTO::valor)
                             .reduce(BigDecimal.ZERO, BigDecimal::add);
                     return new SnapshotHistoricoDTO(snapshot.getId(), snapshot.getDataSnapshot(),
                             snapshot.getCriadoEm(), total, ativos);
