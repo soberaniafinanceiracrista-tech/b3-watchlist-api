@@ -3,15 +3,264 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Watchlist B3, EUA & Cripto</title>
+    <title>Watchlist B3, EUA &amp; Cripto</title>
+
     <style>
-        /* COLE O BLOCO 2 (CSS) AQUI DENTRO */
+       body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background-color: #f8f9fa;
+    color: #202124;
+    max-width: 960px;
+    margin: 30px auto;
+    padding: 0 16px;
+}
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+h1 {
+    font-size: 1.5rem;
+    margin: 0;
+}
+
+.market-tickers {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.ticker-pill {
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 6px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.9rem;
+}
+
+.pill-label {
+    font-weight: 700;
+    color: #5f6368;
+    font-size: 0.8rem;
+}
+
+.pill-value {
+    font-weight: 700;
+    color: #202124;
+}
+
+.pill-var {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+}
+
+.card {
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+}
+
+.form-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+input {
+    padding: 10px 12px;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    flex: 1;
+    min-width: 150px;
+}
+
+input#qtdInput {
+    max-width: 130px;
+    min-width: 110px;
+}
+
+.input-inline {
+    width: 95px;
+    min-width: 80px;
+    padding: 4px 8px;
+    font-size: 0.9rem;
+    text-align: right;
+    border: 1px solid #1a73e8;
+    border-radius: 4px;
+}
+
+button {
+    padding: 10px 18px;
+    background-color: #1a73e8;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #1557b0;
+}
+
+button:disabled {
+    background-color: #9aa0a6;
+    cursor: wait;
+}
+
+.btn-sec {
+    background-color: #f1f3f4;
+    color: #3c4043;
+}
+
+.btn-sec:hover {
+    background-color: #e8eaed;
+}
+
+.resumo-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 14px;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #f1f3f4;
+}
+
+.resumo-label {
+    font-size: 0.9rem;
+    color: #5f6368;
+    font-weight: 500;
+}
+
+.resumo-valor {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #137333;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th,
+td {
+    text-align: left;
+    padding: 12px 8px;
+    border-bottom: 1px solid #eee;
+}
+
+th {
+    color: #5f6368;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.num {
+    text-align: right;
+}
+
+.ticker {
+    font-weight: 700;
+    font-size: 1rem;
+}
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.alta {
+    background-color: #e6f4ea;
+    color: #137333;
+}
+
+.baixa {
+    background-color: #fce8e6;
+    color: #c5221f;
+}
+
+.neutro {
+    background-color: #f1f3f4;
+    color: #5f6368;
+}
+
+.historico-tags {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.tag {
+    background: #e8f0fe;
+    color: #1967d2;
+    padding: 4px 10px;
+    border-radius: 16px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.tag:hover {
+    background: #d2e3fc;
+}
+
+.btn-icon {
+    background: none;
+    color: #5f6368;
+    padding: 4px 6px;
+    font-size: 0.95rem;
+}
+
+.btn-icon:hover {
+    color: #1a73e8;
+    background: #f1f3f4;
+}
+
+.btn-save-inline {
+    background: #137333;
+    color: #fff;
+    padding: 4px 8px;
+    font-size: 0.85rem;
+    margin-left: 4px;
+}
+
+.btn-save-inline:hover {
+    background: #0d5524;
+}
+
+.btn-del:hover {
+    color: #c5221f;
+    background: #fce8e6;
+}
+
+.info-text {
+    font-size: 0.85rem;
+    color: #5f6368;
+    margin-top: 8px;
+}
     </style>
 </head>
 <body>
-
     <div class="top-bar">
-        <h1>📈 Watchlist B3, EUA & Cripto</h1>
+        <h1>📈 Watchlist B3, EUA &amp; Cripto</h1>
         <div class="market-tickers">
             <div class="ticker-pill">
                 <span class="pill-label">USD/BRL</span>
@@ -28,18 +277,40 @@
 
     <div class="card">
         <div class="form-row">
-            <input type="text" id="tickersInput" placeholder="Ativo (ex: PETR4, AAPL, BRK.B, SGOV, BTC)" />
-            <input type="text" inputmode="decimal" id="qtdInput" placeholder="Qtd (ex: 10 ou 0.05)" />
-            <input type="email" id="emailInput" placeholder="E-mail (salva carteira)" />
-            <button id="btnConsultar" onclick="consultar()">Salvar / Consultar</button>
-            <button class="btn-sec" onclick="carregarCarteira()">Carregar E-mail</button>
+            <input
+                type="text"
+                id="tickersInput"
+                placeholder="Ativo (ex: PETR4, AAPL, BRK.B, SGOV, BTC)"
+            />
+            <input
+                type="text"
+                inputmode="decimal"
+                id="qtdInput"
+                placeholder="Qtd (ex: 10 ou 0.05)"
+            />
+            <input
+                type="email"
+                id="emailInput"
+                placeholder="E-mail (salva carteira)"
+            />
+            <button id="btnConsultar" onclick="consultar()">
+                Salvar / Consultar
+            </button>
+            <button class="btn-sec" onclick="carregarCarteira()">
+                Carregar E-mail
+            </button>
         </div>
+
         <div class="info-text">
-            Ativos dos EUA são convertidos automaticamente para BRL. Clique no ícone <strong>✎</strong> na tabela para editar a quantidade de um ativo salvo.
+            Ativos dos EUA são convertidos automaticamente para BRL.
+            Clique no ícone <strong>✎</strong> na tabela para editar a quantidade
+            de um ativo salvo.
         </div>
 
         <div id="historicoContainer" style="margin-top: 14px; display: none;">
-            <strong style="font-size: 0.85rem; color: #5f6368;">Histórico da sessão:</strong>
+            <strong style="font-size: 0.85rem; color: #5f6368;">
+                Histórico da sessão:
+            </strong>
             <div class="historico-tags" id="historicoTags"></div>
         </div>
     </div>
@@ -63,183 +334,19 @@
                 </tr>
             </thead>
             <tbody id="tabelaCorpo">
-                <tr><td colspan="7" style="color: #5f6368;">Digite um ativo acima ou carregue seu e-mail.</td></tr>
+                <tr>
+                    <td colspan="7" style="color: #5f6368;">
+                        Digite um ativo acima ou carregue seu e-mail.
+                    </td>
+                </tr>
             </tbody>
         </table>
     </div>
 
-   
-        <script src="/snapshot.js"></script>
-   
-</body>
-</html>
-
-<style>
-body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background-color: #f8f9fa;
-    color: #202124;
-    max-width: 960px;
-    margin: 30px auto;
-    padding: 0 16px;
-}
-.top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-bottom: 16px;
-}
-h1 { font-size: 1.5rem; margin: 0; }
-.market-tickers {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-.ticker-pill {
-    background: #fff;
-    border: 1px solid #dadce0;
-    border-radius: 8px;
-    padding: 6px 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.9rem;
-}
-.pill-label {
-    font-weight: 700;
-    color: #5f6368;
-    font-size: 0.8rem;
-}
-.pill-value {
-    font-weight: 700;
-    color: #202124;
-}
-.pill-var {
-    font-size: 0.8rem;
-    font-weight: 600;
-    padding: 2px 6px;
-    border-radius: 4px;
-}
-.card {
-    background: #fff;
-    border: 1px solid #dadce0;
-    border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 20px;
-}
-.form-row {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-}
-input {
-    padding: 10px 12px;
-    border: 1px solid #dadce0;
-    border-radius: 6px;
-    font-size: 0.95rem;
-    flex: 1;
-    min-width: 150px;
-}
-input#qtdInput {
-    max-width: 130px;
-    min-width: 110px;
-}
-.input-inline {
-    width: 95px;
-    min-width: 80px;
-    padding: 4px 8px;
-    font-size: 0.9rem;
-    text-align: right;
-    border: 1px solid #1a73e8;
-    border-radius: 4px;
-}
-button {
-    padding: 10px 18px;
-    background-color: #1a73e8;
-    color: #fff;
-    border: none;
-    border-radius: 6px;
-    font-weight: 600;
-    cursor: pointer;
-}
-button:hover { background-color: #1557b0; }
-button:disabled { background-color: #9aa0a6; cursor: wait; }
-.btn-sec { background-color: #f1f3f4; color: #3c4043; }
-.btn-sec:hover { background-color: #e8eaed; }
-.resumo-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding-bottom: 14px;
-    margin-bottom: 10px;
-    border-bottom: 2px solid #f1f3f4;
-}
-.resumo-label { font-size: 0.9rem; color: #5f6368; font-weight: 500; }
-.resumo-valor { font-size: 1.6rem; font-weight: 700; color: #137333; }
-table {
-    width: 100%;
-    border-collapse: collapse;
-}
-th, td {
-    text-align: left;
-    padding: 12px 8px;
-    border-bottom: 1px solid #eee;
-}
-th { color: #5f6368; font-size: 0.85rem; font-weight: 600; }
-.num { text-align: right; }
-.ticker { font-weight: 700; font-size: 1rem; }
-.badge {
-    display: inline-block;
-    padding: 4px 8px;
-    border-radius: 6px;
-    font-weight: 600;
-    font-size: 0.9rem;
-}
-.alta { background-color: #e6f4ea; color: #137333; }
-.baixa { background-color: #fce8e6; color: #c5221f; }
-.neutro { background-color: #f1f3f4; color: #5f6368; }
-.historico-tags {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-}
-.tag {
-    background: #e8f0fe;
-    color: #1967d2;
-    padding: 4px 10px;
-    border-radius: 16px;
-    font-size: 0.85rem;
-    cursor: pointer;
-    font-weight: 500;
-}
-.tag:hover { background: #d2e3fc; }
-.btn-icon {
-    background: none;
-    color: #5f6368;
-    padding: 4px 6px;
-    font-size: 0.95rem;
-}
-.btn-icon:hover { color: #1a73e8; background: #f1f3f4; }
-.btn-save-inline {
-    background: #137333;
-    color: #fff;
-    padding: 4px 8px;
-    font-size: 0.85rem;
-    margin-left: 4px;
-}
-.btn-save-inline:hover { background: #0d5524; }
-.btn-del:hover { color: #c5221f; background: #fce8e6; }
-.info-text { font-size: 0.85rem; color: #5f6368; margin-top: 8px; }
-
-
-
-</style>
-
-<script>
-let historicoSessao = JSON.parse(sessionStorage.getItem('historicoTickers') || '[]');
+    <script>
+      let historicoSessao = JSON.parse(
+    sessionStorage.getItem('historicoTickers') || '[]'
+);
 let carteiraAtual = [];
 let permiteEdicaoAtual = false;
 
@@ -254,6 +361,7 @@ carregarCotacoesCabecalho();
 
 function formatarMoeda(valor, casasDecimais = 2) {
     if (valor == null) return 'N/D';
+
     return Number(valor).toLocaleString('pt-BR', {
         style: 'currency',
         currency: 'BRL',
@@ -264,11 +372,15 @@ function formatarMoeda(valor, casasDecimais = 2) {
 
 function formatarQuantidade(qtd) {
     if (qtd == null) return '1';
-    return Number(qtd).toLocaleString('pt-BR', { maximumFractionDigits: 8 });
+
+    return Number(qtd).toLocaleString('pt-BR', {
+        maximumFractionDigits: 8
+    });
 }
 
 function formatarDataHora(isoString) {
     if (!isoString) return '-';
+
     const dt = new Date(isoString);
     const data = dt.toLocaleDateString('pt-BR', {
         day: '2-digit',
@@ -279,6 +391,7 @@ function formatarDataHora(isoString) {
         hour: '2-digit',
         minute: '2-digit'
     });
+
     return data + ' ' + hora;
 }
 
@@ -288,9 +401,11 @@ function aplicarVariacaoElemento(el, variacao) {
         el.className = 'pill-var';
         return;
     }
+
     const v = Number(variacao);
     const classe = v > 0 ? 'alta' : (v < 0 ? 'baixa' : 'neutro');
     const sinal = v > 0 ? '+' : '';
+
     el.className = 'pill-var ' + classe;
     el.innerText = sinal + v.toFixed(2).replace('.', ',') + '%';
 }
@@ -299,13 +414,22 @@ async function carregarCotacoesCabecalho() {
     try {
         const resp = await fetch('/api/carteira/mercado');
         if (!resp.ok) return;
+
         const dados = await resp.json();
 
-        document.getElementById('hdrUsdValor').innerText = formatarMoeda(dados.usdBrl, 4);
-        aplicarVariacaoElemento(document.getElementById('hdrUsdVar'), dados.variacaoUsdBrl);
+        document.getElementById('hdrUsdValor').innerText =
+            formatarMoeda(dados.usdBrl, 4);
+        aplicarVariacaoElemento(
+            document.getElementById('hdrUsdVar'),
+            dados.variacaoUsdBrl
+        );
 
-        document.getElementById('hdrBtcValor').innerText = formatarMoeda(dados.btcBrl, 2);
-        aplicarVariacaoElemento(document.getElementById('hdrBtcVar'), dados.variacaoBtcBrl);
+        document.getElementById('hdrBtcValor').innerText =
+            formatarMoeda(dados.btcBrl, 2);
+        aplicarVariacaoElemento(
+            document.getElementById('hdrBtcVar'),
+            dados.variacaoBtcBrl
+        );
     } catch (e) {
         document.getElementById('hdrUsdValor').innerText = 'N/D';
         document.getElementById('hdrBtcValor').innerText = 'N/D';
@@ -315,7 +439,11 @@ async function carregarCotacoesCabecalho() {
 async function consultar(tickerClicado = null) {
     const tickersField = document.getElementById('tickersInput');
     const qtdField = document.getElementById('qtdInput');
-    const email = document.getElementById('emailInput').value.trim();
+    const email = document
+        .getElementById('emailInput')
+        .value
+        .trim();
+
     const tickers = tickerClicado || tickersField.value.trim();
 
     if (!tickers) {
@@ -340,7 +468,9 @@ async function consultar(tickerClicado = null) {
     try {
         const resp = await fetch('/api/carteira/ativos', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+                'Content-Type': 'application/json'
+            },
             body: JSON.stringify({
                 email: email || null,
                 tickers: tickers,
@@ -351,9 +481,11 @@ async function consultar(tickerClicado = null) {
         if (!resp.ok) {
             throw new Error('Status HTTP ' + resp.status);
         }
+
         const resumo = await resp.json();
         renderizarCarteira(resumo, Boolean(email));
         carregarCotacoesCabecalho();
+
         if (!tickerClicado) {
             tickersField.value = '';
             qtdField.value = '';
@@ -367,16 +499,25 @@ async function consultar(tickerClicado = null) {
 }
 
 async function carregarCarteira() {
-    const email = document.getElementById('emailInput').value.trim();
+    const email = document
+        .getElementById('emailInput')
+        .value
+        .trim();
+
     if (!email) {
         alert('Informe seu e-mail para carregar a carteira salva.');
         return;
     }
+
     try {
-        const resp = await fetch('/api/carteira?email=' + encodeURIComponent(email));
+        const resp = await fetch(
+            '/api/carteira?email=' + encodeURIComponent(email)
+        );
+
         if (!resp.ok) {
             throw new Error('Status HTTP ' + resp.status);
         }
+
         const resumo = await resp.json();
         renderizarCarteira(resumo, true);
     } catch (err) {
@@ -389,41 +530,59 @@ function ativarEdicaoInline(ticker, qtdAtual) {
     if (!celulaQtd) return;
 
     celulaQtd.innerHTML =
-        '<input type="text" inputmode="decimal" class="input-inline" id="edit-input-' + ticker + '" value="' + Number(qtdAtual) + '" />' +
-        '<button class="btn-save-inline" title="Salvar" onclick="salvarEdicaoInline(\'' + ticker + '\')">✓</button>';
+        '<input type="text" inputmode="decimal" ' +
+        'class="input-inline" id="edit-input-' + ticker + '" ' +
+        'value="' + Number(qtdAtual) + '" />' +
+        '<button class="btn-save-inline" title="Salvar" ' +
+        'onclick="salvarEdicaoInline(\'' + ticker + '\')">✓</button>';
 
     const input = document.getElementById('edit-input-' + ticker);
     input.focus();
     input.select();
+
     input.addEventListener('keypress', e => {
         if (e.key === 'Enter') salvarEdicaoInline(ticker);
     });
 }
 
 async function salvarEdicaoInline(ticker) {
-    const email = document.getElementById('emailInput').value.trim();
+    const email = document
+        .getElementById('emailInput')
+        .value
+        .trim();
+
     const input = document.getElementById('edit-input-' + ticker);
+
     if (!email || !input) return;
 
-    const novaQtd = parseFloat(input.value.trim().replace(',', '.'));
+    const novaQtd = parseFloat(
+        input.value.trim().replace(',', '.')
+    );
+
     if (isNaN(novaQtd) || novaQtd <= 0) {
         alert('Informe uma quantidade válida maior que zero.');
         return;
     }
 
     try {
-        const resp = await fetch('/api/carteira/ativos/' + encodeURIComponent(ticker), {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                email: email,
-                quantidade: novaQtd
-            })
-        });
+        const resp = await fetch(
+            '/api/carteira/ativos/' + encodeURIComponent(ticker),
+            {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email: email,
+                    quantidade: novaQtd
+                })
+            }
+        );
 
         if (!resp.ok) {
             throw new Error('Status HTTP ' + resp.status);
         }
+
         const resumo = await resp.json();
         renderizarCarteira(resumo, true);
     } catch (err) {
@@ -432,16 +591,29 @@ async function salvarEdicaoInline(ticker) {
 }
 
 async function removerAtivo(ticker) {
-    const email = document.getElementById('emailInput').value.trim();
+    const email = document
+        .getElementById('emailInput')
+        .value
+        .trim();
+
     if (!email) return;
-    await fetch('/api/carteira/ativos/' + encodeURIComponent(ticker) + '?email=' + encodeURIComponent(email), {
-        method: 'DELETE'
-    });
+
+    await fetch(
+        '/api/carteira/ativos/' +
+        encodeURIComponent(ticker) +
+        '?email=' +
+        encodeURIComponent(email),
+        {
+            method: 'DELETE'
+        }
+    );
+
     carregarCarteira();
 }
 
 function registrarNoHistorico(tickersTexto) {
-    const novos = tickersTexto.split(',')
+    const novos = tickersTexto
+        .split(',')
         .map(t => t.trim().toUpperCase())
         .filter(t => t.length > 0);
 
@@ -450,20 +622,33 @@ function registrarNoHistorico(tickersTexto) {
             historicoSessao.unshift(t);
         }
     });
-    sessionStorage.setItem('historicoTickers', JSON.stringify(historicoSessao));
+
+    sessionStorage.setItem(
+        'historicoTickers',
+        JSON.stringify(historicoSessao)
+    );
+
     renderizarHistorico();
 }
 
 function renderizarHistorico() {
     const container = document.getElementById('historicoContainer');
     const tagsDiv = document.getElementById('historicoTags');
+
     if (historicoSessao.length === 0) {
         container.style.display = 'none';
         return;
     }
+
     container.style.display = 'block';
     tagsDiv.innerHTML = historicoSessao
-        .map(t => '<span class="tag" onclick="consultar(\'' + t + '\')">' + t + '</span>')
+        .map(t =>
+            '<span class="tag" onclick="consultar(\'' +
+            t +
+            '\')">' +
+            t +
+            '</span>'
+        )
         .join('');
 }
 
@@ -471,52 +656,331 @@ function renderizarCarteira(resumo, permiteExcluir) {
     const tbody = document.getElementById('tabelaCorpo');
     const totalEl = document.getElementById('valorTotalCarteira');
 
-    carteiraAtual = (resumo && resumo.ativos) ? resumo.ativos : [];
+    carteiraAtual =
+        resumo && resumo.ativos
+            ? resumo.ativos
+            : [];
+
     permiteEdicaoAtual = permiteExcluir;
 
-    totalEl.innerText = formatarMoeda(resumo && resumo.valorTotalCarteira != null ? resumo.valorTotalCarteira : 0);
+    totalEl.innerText = formatarMoeda(
+        resumo && resumo.valorTotalCarteira != null
+            ? resumo.valorTotalCarteira
+            : 0
+    );
 
     if (carteiraAtual.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="color: #5f6368;">Nenhum ativo encontrado.</td></tr>';
+        tbody.innerHTML =
+            '<tr>' +
+            '<td colspan="7" style="color:#5f6368">' +
+            'Nenhum ativo encontrado.' +
+            '</td>' +
+            '</tr>';
         return;
     }
 
-    tbody.innerHTML = carteiraAtual.map(a => {
-        const preco = a.precoAtual != null
-            ? formatarMoeda(a.precoAtual)
-            : '<span style="color:#9aa0a6">N/D</span>';
+    tbody.innerHTML = carteiraAtual
+        .map(a => {
+            const preco = a.precoAtual != null
+                ? formatarMoeda(a.precoAtual)
+                : '<span style="color:#9aa0a6">N/D</span>';
 
-        const totalAtivo = a.precoAtual != null
-            ? '<strong>' + formatarMoeda(a.valorTotal) + '</strong>'
-            : '<span style="color:#9aa0a6">N/D</span>';
+            const totalAtivo = a.precoAtual != null
+                ? '<strong>' + formatarMoeda(a.valorTotal) + '</strong>'
+                : '<span style="color:#9aa0a6">N/D</span>';
 
-        let varHtml = '<span class="badge neutro">N/D</span>';
-        if (a.variacaoDia != null) {
-            const v = Number(a.variacaoDia);
-            const classe = v > 0 ? 'alta' : (v < 0 ? 'baixa' : 'neutro');
-            const sinal = v > 0 ? '+' : '';
-            varHtml = '<span class="badge ' + classe + '">' + sinal + v.toFixed(2).replace('.', ',') + '%</span>';
-        }
+            let varHtml =
+                '<span class="badge neutro">N/D</span>';
 
-        const dataHora = formatarDataHora(a.atualizadoEm);
+            if (a.variacaoDia != null) {
+                const v = Number(a.variacaoDia);
+                const classe =
+                    v > 0
+                        ? 'alta'
+                        : (v < 0 ? 'baixa' : 'neutro');
+                const sinal = v > 0 ? '+' : '';
 
-        const acoes = permiteExcluir
-            ? '<button class="btn-icon" title="Editar quantidade" onclick="ativarEdicaoInline(\'' + a.ticker + '\', ' + a.quantidade + ')">✎</button>' +
-              '<button class="btn-icon btn-del" title="Remover da carteira" onclick="removerAtivo(\'' + a.ticker + '\')">✕</button>'
-            : '';
+                varHtml =
+                    '<span class="badge ' +
+                    classe +
+                    '">' +
+                    sinal +
+                    v.toFixed(2).replace('.', ',') +
+                    '%</span>';
+            }
 
-        return '<tr>' +
-            '<td class="ticker">' + a.ticker + '</td>' +
-            '<td class="num" id="qtd-cell-' + a.ticker + '">' + formatarQuantidade(a.quantidade) + '</td>' +
-            '<td class="num">' + preco + '</td>' +
-            '<td class="num">' + totalAtivo + '</td>' +
-            '<td class="num">' + varHtml + '</td>' +
-            '<td class="num" style="color:#5f6368; font-size:0.85rem;">' + dataHora + '</td>' +
-            '<td class="num">' + acoes + '</td>' +
-        '</tr>';
-    }).join('');
+            const dataHora =
+                formatarDataHora(a.atualizadoEm);
+
+            const acoes = permiteExcluir
+                ? '<button class="btn-icon" ' +
+                  'title="Editar quantidade" ' +
+                  'onclick="ativarEdicaoInline(\'' +
+                  a.ticker +
+                  '\', ' +
+                  a.quantidade +
+                  ')">✎</button>' +
+                  '<button class="btn-icon btn-del" ' +
+                  'title="Remover da carteira" ' +
+                  'onclick="removerAtivo(\'' +
+                  a.ticker +
+                  '\')">✕</button>'
+                : '';
+
+            return (
+                '<tr>' +
+                '<td class="ticker">' + a.ticker + '</td>' +
+                '<td class="num" id="qtd-cell-' +
+                a.ticker +
+                '">' +
+                formatarQuantidade(a.quantidade) +
+                '</td>' +
+                '<td class="num">' + preco + '</td>' +
+                '<td class="num">' + totalAtivo + '</td>' +
+                '<td class="num">' + varHtml + '</td>' +
+                '<td class="num" style="color:#5f6368;font-size:.85rem">' +
+                dataHora +
+                '</td>' +
+                '<td class="num">' + acoes + '</td>' +
+                '</tr>'
+            );
+        })
+        .join('');
 }
 
+/* Snapshot da carteira */
 
+(function () {
+    const cardTabela = document
+        .getElementById('tabelaCorpo')
+        ?.closest('.card');
 
-</script>
+    if (!cardTabela) return;
+
+    const painel = document.createElement('section');
+
+    painel.style.cssText =
+        'margin-bottom:16px;' +
+        'padding-bottom:14px;' +
+        'border-bottom:1px solid #eee';
+
+    painel.innerHTML = `
+        <div style="
+            display:flex;
+            align-items:center;
+            justify-content:space-between;
+            gap:12px;
+            flex-wrap:wrap;
+        ">
+            <div>
+                <strong>Acompanhamento da carteira</strong>
+                <div class="info-text">
+                    Salva os valores totais dos ativos exatamente como estão exibidos.
+                    Um segundo comando no mesmo dia cancela o snapshot.
+                </div>
+            </div>
+
+            <button type="button" id="btnSnapshot">
+                Registrar snapshot de hoje
+            </button>
+        </div>
+
+        <div id="snapshotHistorico" style="margin-top:12px;"></div>
+    `;
+
+    cardTabela.insertBefore(
+        painel,
+        cardTabela.querySelector('.resumo-header')
+    );
+
+    const btn = document.getElementById('btnSnapshot');
+    btn.disabled = true;
+
+    const renderizarOriginal = window.renderizarCarteira;
+
+    if (typeof renderizarOriginal === 'function') {
+        window.renderizarCarteira = function (
+            resumo,
+            permiteExcluir
+        ) {
+            renderizarOriginal(resumo, permiteExcluir);
+
+            btn.disabled =
+                !document
+                    .getElementById('emailInput')
+                    .value
+                    .trim() ||
+                !carteiraAtual?.length;
+        };
+    }
+
+    async function carregarHistorico() {
+        const email = document
+            .getElementById('emailInput')
+            .value
+            .trim();
+
+        const container =
+            document.getElementById('snapshotHistorico');
+
+        if (!email) {
+            container.innerHTML =
+                '<span class="info-text">' +
+                'Informe o e-mail e carregue a carteira ' +
+                'para consultar o histórico.' +
+                '</span>';
+            return;
+        }
+
+        try {
+            const resp = await fetch(
+                '/api/carteira/snapshots?email=' +
+                encodeURIComponent(email)
+            );
+
+            if (!resp.ok) {
+                throw new Error('HTTP ' + resp.status);
+            }
+
+            const snapshots = await resp.json();
+
+            if (!snapshots.length) {
+                container.innerHTML =
+                    '<span class="info-text">' +
+                    'Nenhum snapshot registrado ainda.' +
+                    '</span>';
+                return;
+            }
+
+            container.innerHTML =
+                '<strong style="font-size:.9rem">Histórico</strong>' +
+                '<table style="margin-top:6px">' +
+                '<thead>' +
+                '<tr>' +
+                '<th>Data</th>' +
+                '<th class="num">Patrimônio registrado</th>' +
+                '<th>Ativos</th>' +
+                '</tr>' +
+                '</thead>' +
+                '<tbody>' +
+
+                snapshots
+                    .map(s =>
+                        '<tr>' +
+                        '<td>' +
+                        new Date(s.dataSnapshot + 'T12:00:00')
+                            .toLocaleDateString('pt-BR') +
+                        '</td>' +
+                        '<td class="num">' +
+                        formatarMoeda(s.valorTotal) +
+                        '</td>' +
+                        '<td>' +
+                        s.ativos
+                            .map(a =>
+                                a.ticker +
+                                ': ' +
+                                formatarMoeda(a.valor)
+                            )
+                            .join(' · ') +
+                        '</td>' +
+                        '</tr>'
+                    )
+                    .join('') +
+
+                '</tbody>' +
+                '</table>';
+        } catch (e) {
+            container.innerHTML =
+                '<span class="info-text">' +
+                'Não foi possível carregar o histórico: ' +
+                e.message +
+                '</span>';
+        }
+    }
+
+    btn.addEventListener('click', async () => {
+        const email = document
+            .getElementById('emailInput')
+            .value
+            .trim();
+
+        const ativos = carteiraAtual || [];
+
+        if (!email || !ativos.length) {
+            alert(
+                'Carregue uma carteira salva antes de registrar o snapshot.'
+            );
+            return;
+        }
+
+        if (
+            ativos.some(a => a.valorTotal == null)
+        ) {
+            alert(
+                'Não é possível registrar o snapshot: ' +
+                'há ativos sem cotação carregada.'
+            );
+            return;
+        }
+
+        if (
+            !confirm(
+                'Registrar o snapshot de hoje? ' +
+                'Se já existir um, este comando irá cancelá-lo.'
+            )
+        ) {
+            return;
+        }
+
+        btn.disabled = true;
+
+        try {
+            const resp = await fetch(
+                '/api/carteira/snapshots',
+                {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email,
+                        ativos: ativos.map(a => ({
+                            ticker: a.ticker,
+                            valor: a.valorTotal
+                        }))
+                    })
+                }
+            );
+
+            if (!resp.ok) {
+                throw new Error('HTTP ' + resp.status);
+            }
+
+            const resultado = await resp.json();
+            alert(resultado.mensagem);
+
+            await carregarHistorico();
+        } catch (e) {
+            alert(
+                'Erro ao registrar/cancelar snapshot: ' +
+                e.message
+            );
+        } finally {
+            btn.disabled =
+                !carteiraAtual?.length;
+        }
+    });
+
+    document
+        .getElementById('emailInput')
+        .addEventListener(
+            'change',
+            carregarHistorico
+        );
+
+    carregarHistorico();
+})();
+
+    </script>
+</body>
+</html>

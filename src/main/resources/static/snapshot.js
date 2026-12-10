@@ -22,7 +22,7 @@
     if (typeof renderizarOriginal === 'function') {
         window.renderizarCarteira = function (resumo, permiteExcluir) {
             renderizarOriginal(resumo, permiteExcluir);
-            btn.disabled = !document.getElementById('emailInput').value.trim() || !window.carteiraAtual?.length;
+            btn.disabled = !document.getElementById('emailInput').value.trim() || !carteiraAtual?.length;
         };
     }
 
@@ -54,7 +54,7 @@
 
     btn.addEventListener('click', async () => {
         const email = document.getElementById('emailInput').value.trim();
-        const ativos = window.carteiraAtual || [];
+        const ativos = carteiraAtual || [];
         if (!email || !ativos.length) {
             alert('Carregue uma carteira salva antes de registrar o snapshot.');
             return;
@@ -81,7 +81,7 @@
         } catch (e) {
             alert('Erro ao registrar/cancelar snapshot: ' + e.message);
         } finally {
-            btn.disabled = !window.carteiraAtual?.length;
+            btn.disabled = !carteiraAtual?.length;
         }
     });
 
