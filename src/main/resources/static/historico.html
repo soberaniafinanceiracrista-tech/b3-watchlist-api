@@ -96,21 +96,50 @@
     .snapshot-cell { vertical-align: top; font-weight: 600; }
     .total-cell { color: #137333; }
 
+    .export-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 12px;
+    }
+
+    .export-actions button { width: auto; }
+
     @media (max-width: 600px) {
       body { margin-top: 20px; }
       .card { padding: 14px; }
       form, form label, form input, form button { width: 100%; }
+    }
+
+    @page { size: landscape; margin: 1.2cm; }
+
+    @media print {
+      body {
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        font-size: 10pt;
+      }
+
+      .card { padding: 0; border: 0; }
+      .no-print { display: none !important; }
+      .table-wrap { overflow: visible; }
+      table { white-space: normal; }
+      th { position: static; }
+      thead { display: table-header-group; }
+      tr { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <header>
     <h1>Histórico da Carteira</h1>
-    <a class="back-link" href="index.html">Voltar para a carteira</a>
+    <a class="back-link no-print" href="index.html">Voltar para a carteira</a>
   </header>
 
   <main class="card">
-    <form id="formHistorico">
+    <form id="formHistorico" class="no-print">
       <label for="emailInput">
         E-mail da carteira
         <input id="emailInput" type="email" autocomplete="email" required>
@@ -118,7 +147,12 @@
       <button id="btnConsultar" type="submit">Consultar histórico</button>
     </form>
 
-    <p id="status" role="status" aria-live="polite">Informe o e-mail da carteira para consultar os snapshots.</p>
+    <div class="export-actions no-print">
+      <button id="btnExcel" type="button" disabled>Exportar para Excel (.csv)</button>
+      <button id="btnPdf" type="button" disabled>Imprimir / salvar como PDF</button>
+    </div>
+
+    <p id="status" class="no-print" role="status" aria-live="polite">Informe o e-mail da carteira para consultar os snapshots.</p>
     <div class="table-wrap">
       <table>
         <thead>
