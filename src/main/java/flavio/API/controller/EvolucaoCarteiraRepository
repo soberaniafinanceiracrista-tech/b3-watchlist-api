@@ -1,0 +1,31 @@
+package flavio.API.controller;
+
+import flavio.API.repository.EvolucaoCarteiraRepository;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+@RestController
+@RequestMapping("/api/carteira")
+@Tag(name = "Carteira", description = "Evolução da carteira")
+public class EvolucaoCarteiraController {
+
+    private final EvolucaoCarteiraRepository repo;
+
+    public EvolucaoCarteiraController(EvolucaoCarteiraRepository repo) {
+        this.repo = repo;
+    }
+
+    @GetMapping("/evolucao")
+    public List<EvolucaoCarteiraRepository.PontoEvolucao> evolucao(
+            @AuthenticationPrincipal(expression = "id") UUID usuarioId,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim) {
+        return repo.buscarSerie(usuarioId, inicio, fim);
+    }
+}
