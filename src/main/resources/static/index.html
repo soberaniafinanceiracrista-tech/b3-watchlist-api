@@ -761,12 +761,16 @@ function renderizarCarteira(resumo, permiteExcluir) {
                 <strong>Acompanhamento da carteira</strong>
                 <div class="info-text">Salva os valores e as quantidades dos ativos exatamente como estão exibidos. Um segundo comando no mesmo dia cancela o snapshot.</div>
             </div>
-            <button type="button" id="btnSnapshot">Registrar snapshot de hoje</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" id="btnSnapshot">Registrar snapshot de hoje</button>
+                <button type="button" class="btn-sec" id="btnHistorico">Ver histórico detalhado</button>
+            </div>
         </div>
-        <div id="snapshotHistorico" style="margin-top:12px;"></div>`;
+        `;
     cardTabela.insertBefore(painel, cardTabela.querySelector('.resumo-header'));
 
     const btn = document.getElementById('btnSnapshot');
+    const btnHistorico = document.getElementById('btnHistorico');
     const emailInput = document.getElementById('emailInput');
 
     function atualizarEstadoBotao() {
@@ -781,35 +785,10 @@ function renderizarCarteira(resumo, permiteExcluir) {
         };
     }
 
-    async function carregarHistorico() {
-        const email = emailInput.value.trim();
-        const container = document.getElementById('snapshotHistorico');
-        if (!email) {
-            container.innerHTML = '<span class="info-text">Informe o e-mail e carregue a carteira para consultar o histórico.</span>';
-            return;
-        }
-
-        try {
-            const resp = await fetch('/api/carteira/snapshots?email=' + encodeURIComponent(email));
-            if (!resp.ok) throw new Error('HTTP ' + resp.status);
-            const snapshots = await resp.json();
-
-            if (!snapshots.length) {
-                container.innerHTML = '<span class="info-text">Nenhum snapshot registrado ainda.</span>';
-                return;
-            }
-
-            container.innerHTML = '<strong style="font-size:.9rem">Histórico</strong>' +
-                '<table style="margin-top:6px"><thead><tr><th>Data</th><th class="num">Patrimônio registrado</th><th>Ativos (quantidade × valor)</th></tr></thead><tbody>' +
-                snapshots.map(s => '<tr><td>' + new Date(s.dataSnapshot + 'T12:00:00').toLocaleDateString('pt-BR') +
-                    '</td><td class="num">' + formatarMoeda(s.valorTotal) + '</td><td>' +
-                    s.ativos.map(a => a.ticker + ': ' + formatarQuantidade(a.quantidade) + ' × ' + formatarMoeda(a.valor)).join(' · ') +
-                    '</td></tr>').join('') +
-                '</tbody></table>';
-        } catch (e) {
-            container.innerHTML = '<span class="info-text">Não foi possível carregar o histórico: ' + e.message + '</span>';
-        }
-    }
+    btnHistorico.addEventListener('click', () => {
+        sessionStorage.setItem('emailCarteiraHistorico', emailInput.value.trim());
+        window.location.href = 'historico.html';
+    });
 
     btn.addEventListener('click', async () => {
         const email = emailInput.value.trim();
@@ -847,7 +826,6 @@ function renderizarCarteira(resumo, permiteExcluir) {
 
             const resultado = await resp.json();
             alert(resultado.mensagem);
-            await carregarHistorico();
         } catch (e) {
             alert('Erro ao registrar/cancelar snapshot: ' + e.message);
         } finally {
@@ -855,8 +833,6 @@ function renderizarCarteira(resumo, permiteExcluir) {
         }
     });
 
-    emailInput.addEventListener('change', carregarHistorico);
-    carregarHistorico();
     atualizarEstadoBotao();
 })();
     </script>
