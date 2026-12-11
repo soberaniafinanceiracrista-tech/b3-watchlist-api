@@ -1,31 +1,30 @@
-package flavio.API.controller;
+package flavio.API.repository;
 
-import flavio.API.repository.EvolucaoCarteiraRepository;
-import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.format.annotation.DateTimeFormat;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.*;
+import flavio.API.model.CarteiraSnapshot;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
-@RestController
-@RequestMapping("/api/carteira")
-@Tag(name = "Carteira", description = "Evolução da carteira")
-public class EvolucaoCarteiraController {
+public interface EvolucaoCarteiraRepository extends Repository<CarteiraSnapshot, UUID> {
 
-    private final EvolucaoCarteiraRepository repo;
+    @Query(value = """
+        SELECT data_snapshot AS data, valor_carteira AS valor_carteira
+        FROM watchlist.vw_evolucao_carteira
+        WHERE usuario_id = :usuarioId
+          AND data_snapshot BETWEEN :inicio AND :fim
+        ORDER BY data_snapshot
+        """, nativeQuery = true)
+    List<PontoEvolucao> buscarSerie(@Param("usuarioId") UUID usuarioId,
+                                    @Param("inicio") LocalDate inicio,
+                                    @Param("fim") LocalDate fim);
 
-    public EvolucaoCarteiraController(EvolucaoCarteiraRepository repo) {
-        this.repo = repo;
-    }
-
-    @GetMapping("/evolucao")
-    public List<EvolucaoCarteiraRepository.PontoEvolucao> evolucao(
-            @AuthenticationPrincipal(expression = "id") UUID usuarioId,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
-            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim) {
-        return repo.buscarSerie(usuarioId, inicio, fim);
+    interface PontoEvolucao {
+        LocalDate getData();
+        BigDecimal getValorCarteira();
     }
 }
