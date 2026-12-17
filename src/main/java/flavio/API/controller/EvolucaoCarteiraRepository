@@ -1,0 +1,30 @@
+package flavio.API.repository;
+
+import flavio.API.model.CarteiraSnapshot;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.Repository;
+import org.springframework.data.repository.query.Param;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+public interface EvolucaoCarteiraRepository extends Repository<CarteiraSnapshot, UUID> {
+
+    @Query(value = """
+        SELECT data_snapshot AS data, valor_carteira AS valor_carteira
+        FROM watchlist.vw_evolucao_carteira
+        WHERE usuario_id = :usuarioId
+          AND data_snapshot BETWEEN :inicio AND :fim
+        ORDER BY data_snapshot
+        """, nativeQuery = true)
+    List<PontoEvolucao> buscarSerie(@Param("usuarioId") UUID usuarioId,
+                                    @Param("inicio") LocalDate inicio,
+                                    @Param("fim") LocalDate fim);
+
+    interface PontoEvolucao {
+        LocalDate getData();
+        BigDecimal getValorCarteira();
+    }
+}

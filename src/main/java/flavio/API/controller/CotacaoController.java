@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import flavio.API.service.CotacaoBolsaiService;
 
 @RestController
 @RequestMapping("/api/cotacoes")
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class CotacaoController {
 
     private final CotacaoService cotacaoService;
-
+    private final CotacaoBolsaiService cotacaoBolsaiService;
     
 
     @PostMapping("/atualizar/{ticker}")
@@ -35,6 +36,17 @@ public class CotacaoController {
         cotacaoService.atualizarTodasCotacoes();
         return ResponseEntity.ok("Atualização em lote concluída.");
     }
+
+    @PostMapping("/atualizar-bolsai/{ticker}")
+    @Operation(summary = "Atualiza cotação de um ticker via Bolsai (ex: PETR4)")
+    public ResponseEntity<Cotacao> atualizarTickerBolsai(@PathVariable String ticker) {
+    Cotacao cotacao = cotacaoBolsaiService.buscarESalvarBolsai(ticker);
+    if (cotacao == null) {
+        return ResponseEntity.notFound().build();
+    }
+    return ResponseEntity.ok(cotacao);
+ }
+    
 
     
 

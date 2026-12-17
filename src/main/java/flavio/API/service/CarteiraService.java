@@ -13,12 +13,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.OffsetDateTime;
 import java.util.Arrays;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class CarteiraService {
+
+    private static final long MINUTOS_MAXIMOS_SEM_ATUALIZACAO = 15;
 
     private final UsuarioRepository usuarioRepository;
     private final CarteiraItemRepository carteiraItemRepository;
@@ -82,7 +85,7 @@ public class CarteiraService {
         return calcularTotais(ativosBrutos);
     }
 
-        @Transactional
+    @Transactional
     public ResumoCarteiraDTO atualizarQuantidade(String email, String ticker, BigDecimal novaQuantidade) {
         Usuario usuario = obterOuCriarUsuario(email);
         CarteiraItem item = carteiraItemRepository
@@ -96,14 +99,26 @@ public class CarteiraService {
         return calcularTotais(ativosBrutos);
     }
 
-
-    @Transactional(readOnly = true)
+    @Transactional
     public ResumoCarteiraDTO listarCarteira(String email) {
         if (email == null || email.isBlank()) {
             return new ResumoCarteiraDTO(BigDecimal.ZERO, List.of());
         }
+
         Usuario usuario = obterOuCriarUsuario(email);
         List<AtivoCarteiraDTO> ativosBrutos = carteiraItemRepository.buscarCarteiraComCotacoes(usuario.getId());
+        OffsetDateTime limiteAtualizacao = OffsetDateTime.now().minusMinutes(MINUTOS_MAXIMOS_SEM_ATUALIZACAO);
+
+        for (AtivoCarteiraDTO ativo : ativosBrutos) {
+            if (ativo.atualizadoEm() == null || ativo.atualizadoEm().isBefore(limiteAtualizacao)) {
+                // Usa a mesma rotina de atualização/salvamento usada pelo endpoint
+                // POST /api/cotacoes/atualizar/{ticker}, sem fazer uma chamada HTTP interna.
+                cotacaoService.buscarESalvarTicker(ativo.ticker());
+            }
+        }
+
+        // Reconsulta para retornar os valores e horários já atualizados do banco.
+        ativosBrutos = carteiraItemRepository.buscarCarteiraComCotacoes(usuario.getId());
         return calcularTotais(ativosBrutos);
     }
 
