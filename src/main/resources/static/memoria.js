@@ -68,6 +68,73 @@ function reiniciarPartidaAtual() {
   iniciarPartida(estado.modo);
 }
 
+// Controle de Perfil
+const API_JOGADORES_URL = "/api/games/jogadores";
+
+// Carrega perfil salvo no navegador ao abrir a página
+let perfilAtual = JSON.parse(localStorage.getItem("memoria_perfil") || "null");
+
+document.addEventListener("DOMContentLoaded", () => {
+  renderizarSeletorAvatares();
+  atualizarBarraPerfil();
+  carregarRankingsIniciais();
+});
+
+function atualizarBarraPerfil() {
+  const boxDeslogado = document.getElementById("perfil-deslogado");
+  const boxLogado = document.getElementById("perfil-logado");
+
+  if (perfilAtual) {
+    const av = AVATARES_DISPONIVEIS.find(a => a.id === perfilAtual.avatar);
+    document.getElementById("perfil-logado-texto").textContent = `${av ? av.valor : "🐾"} ${perfilAtual.nome}`;
+    boxDeslogado.classList.add("oculto");
+    boxLogado.classList.remove("oculto");
+    estado.avatarSelecionado = perfilAtual.avatar;
+  } else {
+    boxDeslogado.classList.remove("oculto");
+    boxLogado.classList.add("oculto");
+  }
+}
+
+async function autenticarJogador(acao) {
+  const nome = document.getElementById("login-nome").value.trim();
+  const pin = document.getElementById("login-pin").value.trim();
+
+  if (!nome || !/^\d{4}$/.test(pin)) {
+    alert("Informe seu nome e um PIN numérico de exatamente 4 dígitos.");
+    return;
+  }
+
+  try {
+    const resp = await fetch(`${API_JOGADORES_URL}/${acao}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nome, pin, avatar: estado.avatarSelecionado })
+    });
+    const dados = await resp.json();
+
+    if (!resp.ok) {
+      alert(dados.erro || "Não foi possível autenticar.");
+      return;
+    }
+
+    perfilAtual = dados;
+    localStorage.setItem("memoria_perfil", JSON.stringify(perfilAtual));
+    document.getElementById("login-nome").value = "";
+    document.getElementById("login-pin").value = "";
+    atualizarBarraPerfil();
+  } catch (e) {
+    alert("Erro de comunicação com o servidor.");
+  }
+}
+
+function sairPerfil() {
+  perfilAtual = null;
+  localStorage.removeItem("memoria_perfil");
+  atualizarBarraPerfil();
+}
+
+
 /**
  * ============================================================================
  * PREPARAÇÃO DA PARTIDA E BUSCA DE FOTOS NA DOG CEO API
@@ -387,6 +454,17 @@ function verificarFimDeJogo() {
 
 
 function abrirModalFim(venceu, mensagem) {
+  if (perfilAtual) {
+  document.getElementById("input-nome").value = perfilAtual.nome;
+  document.getElementById("input-nome").readOnly = true;
+  document.getElementById("input-pin-recorde").parentElement?.classList.remove("oculto");
+  document.getElementById("input-pin-recorde").classList.add("oculto");
+} else {
+  document.getElementById("input-nome").value = "";
+  document.getElementById("input-nome").readOnly = false;
+  document.getElementById("input-pin-recorde").value = "";
+  document.getElementById("input-pin-recorde").classList.remove("oculto");
+}
   estado.bloqueado = true;
   estado.completouDesafio = venceu;
   document.getElementById("modal-titulo").textContent = venceu ? "🎉 Parabéns, você venceu!" : "😢 Fim de Jogo";
@@ -439,32 +517,61 @@ async function prepararEnvioRecorde(evento) {
   const botaoSalvar = evento.target.querySelector("button[type='submit']");
   botaoSalvar.disabled = true;
   botaoSalvar.textContent = "Salvando...";
-
-  const payload = {
-    nome: document.getElementById("input-nome").value.trim(),
-    avatar: estado.avatarSelecionado,
-    modoJogo: estado.modo,
-    pontuacao: estado.pontos,
-    completou: estado.completouDesafio,
-    tempoSegundos: estado.completouDesafio ? estado.tempoDecorridoSeg : null
-  };
+  const nomeDigitado = document.getElementById("input-nome").value.trim();
+  const pinDigitado = document.getElementById("input-pin-recorde").value.trim();
 
   try {
+    // Se ainda não está logado mas digitou um PIN de 4 dígitos, tenta logar ou criar o perfil antes
+    if (!perfilAtual && /^\d{4}$/.test(pinDigitado)) {
+      let respPerfil = await fetch(`${API_JOGADORES_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ nome: nomeDigitado, pin: pinDigitado, avatar: estado.avatarSelecionado })
+      });
+
+      // Se não existia, cadastra o novo perfil com esse PIN
+      if (respPerfil.status === 401) {
+        respPerfil = await fetch(`${API_JOGADORES_URL}/cadastrar`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ nome: nomeDigitado, pin: pinDigitado, avatar: estado.avatarSelecionado })
+        });
+      }
+
+      if (respPerfil.ok) {
+        perfilAtual = await respPerfil.json();
+        localStorage.setItem("memoria_perfil", JSON.stringify(perfilAtual));
+        atualizarBarraPerfil();
+      } else {
+        const erroPerfil = await respPerfil.json();
+        alert(erroPerfil.erro || "PIN incorreto para este nome já cadastrado.");
+        return;
+      }
+    }
+
+
+  const payload = {
+      jogadorId: perfilAtual ? perfilAtual.id : null,
+      nome: perfilAtual ? perfilAtual.nome : nomeDigitado,
+      avatar: estado.avatarSelecionado,
+      modoJogo: estado.modo,
+      pontuacao: estado.pontos,
+      completou: estado.completouDesafio,
+      tempoSegundos: estado.completouDesafio ? estado.tempoDecorridoSeg : null
+    };
+
     const resposta = await fetch(API_RANKING_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload)
     });
 
-    if (!resposta.ok) {
-      throw new Error(`Erro HTTP ${resposta.status}`);
-    }
+    if (!resposta.ok) throw new Error(`Erro HTTP ${resposta.status}`);
 
-    document.getElementById("input-nome").value = "";
-    voltarInicio(); // Já recarrega os Top 5 atualizados na tela inicial
+    voltarInicio();
   } catch (erro) {
     console.error("Erro ao salvar pontuação:", erro);
-    alert("Não foi possível salvar a pontuação agora. Verifique a conexão com a API.");
+    alert("Não foi possível salvar a pontuação agora.");
   } finally {
     botaoSalvar.disabled = false;
     botaoSalvar.textContent = "💾 Salvar Pontuação";
