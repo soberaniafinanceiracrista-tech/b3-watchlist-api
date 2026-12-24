@@ -40,4 +40,10 @@ public class RankingJogo {
 
     @Column(name = "criado_em", nullable = false)
     private OffsetDateTime criadoEm;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "jogador_id")
+    private Jogador jogador;
+
+    
 }
