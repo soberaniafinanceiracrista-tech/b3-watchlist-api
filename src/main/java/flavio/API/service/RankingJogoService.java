@@ -4,6 +4,8 @@ import flavio.API.dto.PlacaresResponseDTO;
 import flavio.API.dto.RankingItemDTO;
 import flavio.API.dto.RegistrarPontuacaoRequest;
 import flavio.API.model.RankingJogo;
+import flavio.API.model.Jogador;
+import flavio.API.repository.JogadorRepository;
 import flavio.API.repository.RankingJogoRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
