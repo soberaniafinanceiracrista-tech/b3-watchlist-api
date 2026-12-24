@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogo da Memória Canina</title>
+  <link rel="stylesheet" href="memoria.css">
+</head>
+<body>
+
+  <main class="app-container">
+    
+    <!-- ==================== TELA INICIAL ==================== -->
+    <section id="tela-inicial" class="tela ativa">
+      <h1>🐾 Memória Canina</h1>
+      <p class="subtitulo">Escolha um modo de jogo para começar</p>
+
+      <div class="botoes-modo">
+        <button class="btn btn-primario" onclick="iniciarPartida('pares')">
+          🃏 Modo 1: Pares Clássicos
+        </button>
+        <button class="btn btn-secundario" onclick="iniciarPartida('alvo')">
+          🎯 Modo 2: Caça ao Alvo
+        </button>
+      </div>
+
+      <!-- Placares (serão preenchidos pela API Spring Boot no Passo 2) -->
+      <div class="placares-grid">
+        <div class="placar-box">
+          <h2>🏆 Top 5 do Dia</h2>
+          <ul id="lista-ranking-dia" class="ranking-lista">
+            <li class="ranking-vazio">Aguardando integração com API...</li>
+          </ul>
+        </div>
+
+        <div class="placar-box">
+          <h2>👑 Top 5 Geral</h2>
+          <ul id="lista-ranking-geral" class="ranking-lista">
+            <li class="ranking-vazio">Aguardando integração com API...</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TELA DO JOGO ==================== -->
+    <section id="tela-jogo" class="tela">
+      <header class="cabecalho-jogo">
+        <button class="btn btn-pequeno" onclick="voltarInicio()">← Menu</button>
+        <div class="status-item">❤️ Tentativas: <strong id="hud-tentativas">7</strong></div>
+        <div class="status-item">⏱️ Tempo: <strong id="hud-tempo">0.0s</strong></div>
+        <div class="status-item">⭐ Pontos: <strong id="hud-pontos">0</strong></div>
+      </header>
+
+      <!-- Área exclusiva do Modo 2 (Caça ao Alvo) -->
+      <div id="painel-alvo" class="painel-alvo oculto">
+        <span>Encontre este cão no tabuleiro:</span>
+        <div class="carta-alvo-moldura">
+          <img id="img-carta-alvo" src="" alt="Cão alvo">
+        </div>
+      </div>
+
+      <!-- Feedback rápido de acerto/erro -->
+      <div id="feedback-msg" class="feedback"></div>
+
+      <!-- Tabuleiro de 12 cartas gerado dinamicamente pelo JS -->
+      <div id="tabuleiro" class="tabuleiro"></div>
+
+      <div class="acoes-rodape">
+        <button id="btn-espiar" class="btn btn-aviso" onclick="espiarCartas()">
+          👁️ Espiar Cartas (1x)
+        </button>
+        <button class="btn btn-secundario" onclick="reiniciarPartidaAtual()">
+          🔄 Reiniciar
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== MODAL DE FIM DE JOGO ==================== -->
+    <div id="modal-fim" class="modal oculto">
+      <div class="modal-conteudo">
+        <h2 id="modal-titulo">Parabéns!</h2>
+        <p id="modal-descricao">Você completou o desafio.</p>
+        <p class="pontuacao-destaque">Pontuação Final: <strong id="modal-pontos">0</strong></p>
+        <p id="modal-tempo" class="tempo-destaque"></p>
+
+
+        <!-- Formulário exibido apenas em caso de vitória para salvar no ranking -->
+        <form id="form-recorde" class="form-recorde" onsubmit="prepararEnvioRecorde(event)">
+          <label for="input-nome">Seu nome ou apelido:</label>
+          <input type="text" id="input-nome" maxlength="20" placeholder="Ex.: Flavio" required>
+
+          <label>Escolha seu avatar:</label>
+          <div id="seletor-avatares" class="avatares-grid">
+            <!-- Avatares inseridos via JS -->
+          </div>
+
+          <button type="submit" class="btn btn-primario">💾 Salvar Pontuação</button>
+        </form>
+
+        <div class="modal-botoes">
+          <button class="btn btn-secundario" onclick="reiniciarPartidaAtual()">Jogar Novamente</button>
+          <button class="btn btn-pequeno" onclick="voltarInicio()">Tela Inicial</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="memoria.js"></script>
+</body>
+</html>
+
