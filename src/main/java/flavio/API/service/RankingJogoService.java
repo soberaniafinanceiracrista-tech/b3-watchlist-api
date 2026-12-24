@@ -21,11 +21,22 @@ public class RankingJogoService {
 
     private static final ZoneId ZONA_BRASILIA = ZoneId.of("America/Sao_Paulo");
     private final RankingJogoRepository rankingJogoRepository;
+    private final JogadorRepository jogadorRepository;
 
-    @Transactional
+   @Transactional
     public RankingItemDTO registrarPartida(RegistrarPontuacaoRequest req) {
+        Jogador jogadorVinculado = null;
+        if (req.jogadorId() != null) {
+            jogadorVinculado = jogadorRepository.findById(req.jogadorId()).orElse(null);
+            if (jogadorVinculado != null && req.avatar() != null && !req.avatar().isBlank()) {
+                jogadorVinculado.setAvatar(req.avatar().trim());
+                jogadorRepository.save(jogadorVinculado);
+            }
+        }
+
         RankingJogo entidade = RankingJogo.builder()
-                .nome(req.nome().trim())
+                .jogador(jogadorVinculado)
+                .nome(jogadorVinculado != null ? jogadorVinculado.getNome() : req.nome().trim())
                 .avatar(req.avatar().trim())
                 .modoJogo(req.modoJogo().trim().toLowerCase())
                 .pontuacao(req.pontuacao())
@@ -37,7 +48,7 @@ public class RankingJogoService {
         RankingJogo salvo = rankingJogoRepository.save(entidade);
         return toDTO(salvo);
     }
-
+    
     @Transactional(readOnly = true)
     public PlacaresResponseDTO obterPlacaresTop5() {
         OffsetDateTime inicioHojeBrasilia = LocalDate.now(ZONA_BRASILIA)
