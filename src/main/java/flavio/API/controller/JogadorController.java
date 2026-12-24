@@ -1,0 +1,46 @@
+package flavio.API.controller;
+
+import flavio.API.dto.JogadorPerfilDTO;
+import flavio.API.dto.JogadorPinRequest;
+import flavio.API.service.JogadorService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Map;
+
+@RestController
+@RequestMapping("/api/games/jogadores")
+@CrossOrigin(origins = "*")
+@RequiredArgsConstructor
+@Tag(name = "Perfis de Jogadores", description = "Cadastro e login rápido com PIN de 4 dígitos")
+public class JogadorController {
+
+    private final JogadorService jogadorService;
+
+    @PostMapping("/cadastrar")
+    @Operation(summary = "Cria um novo perfil protegido por PIN de 4 números")
+    public ResponseEntity<?> cadastrar(@RequestBody @Valid JogadorPinRequest request) {
+        try {
+            JogadorPerfilDTO perfil = jogadorService.cadastrarOuEntrar(request, true);
+            return ResponseEntity.status(HttpStatus.CREATED).body(perfil);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("erro", e.getMessage()));
+        }
+    }
+
+    @PostMapping("/login")
+    @Operation(summary = "Recupera um perfil existente usando Nome + PIN de 4 números")
+    public ResponseEntity<?> login(@RequestBody @Valid JogadorPinRequest request) {
+        try {
+            JogadorPerfilDTO perfil = jogadorService.cadastrarOuEntrar(request, false);
+            return ResponseEntity.ok(perfil);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("erro", e.getMessage()));
+        }
+    }
+}
