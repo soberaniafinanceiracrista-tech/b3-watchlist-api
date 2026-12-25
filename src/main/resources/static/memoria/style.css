@@ -1,0 +1,300 @@
+/* Reset e variáveis globais para facilitar ajustes de tema */
+:root {
+  --cor-fundo: #f4f6f9;
+  --cor-card: #ffffff;
+  --cor-primaria: #2563eb;
+  --cor-secundaria: #475569;
+  --cor-sucesso: #16a34a;
+  --cor-erro: #dc2626;
+  --cor-verso-carta: #1e293b;
+  --sombra: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+body {
+  background-color: var(--cor-fundo);
+  color: #1e293b;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+}
+
+.app-container {
+  width: 100%;
+  max-width: 640px;
+}
+
+/* Controle de exibição das telas */
+.tela { display: none; }
+.tela.ativa { display: block; }
+.oculto { display: none !important; }
+
+/* Cabeçalhos e botões */
+h1 { text-align: center; margin-bottom: 6px; font-size: 1.8rem; }
+.subtitulo { text-align: center; color: #64748b; margin-bottom: 20px; }
+
+.botoes-modo {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 18px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.btn:hover { opacity: 0.92; transform: translateY(-1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primario { background: var(--cor-primaria); color: #fff; }
+.btn-secundario { background: var(--cor-secundaria); color: #fff; }
+.btn-aviso { background: #d97706; color: #fff; }
+.btn-pequeno { padding: 8px 12px; font-size: 0.9rem; background: #e2e8f0; color: #1e293b; }
+
+/* Placares da Tela Inicial */
+.placares-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.placar-box {
+  background: var(--cor-card);
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: var(--sombra);
+}
+
+.placar-box h2 { font-size: 1.1rem; margin-bottom: 12px; border-bottom: 1px solid #e2e8f0; padding-bottom: 8px; }
+.ranking-lista { list-style: none; }
+.ranking-lista li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px dashed #e2e8f0;
+  font-size: 0.9rem;
+}
+.ranking-vazio { color: #94a3b8; justify-content: center !important; }
+
+/* HUD da Partida */
+.cabecalho-jogo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--cor-card);
+  padding: 12px 16px;
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+  margin-bottom: 14px;
+}
+
+/* Painel Alvo (Modo 2) */
+.painel-alvo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: #eff6ff;
+  border: 2px solid var(--cor-primaria);
+  padding: 10px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.carta-alvo-moldura {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #fff;
+  box-shadow: var(--sombra);
+}
+
+.carta-alvo-moldura img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Mensagem de feedback */
+.feedback {
+  height: 28px;
+  text-align: center;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.feedback.acerto { color: var(--cor-sucesso); }
+.feedback.erro { color: var(--cor-erro); }
+
+/* Tabuleiro 4x3 (12 cartas) */
+.tabuleiro {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* Animação 3D de giro da carta */
+.carta {
+  aspect-ratio: 1 / 1;
+  perspective: 800px;
+  cursor: pointer;
+}
+
+.carta-interna {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.45s ease;
+}
+
+.carta.virada .carta-interna,
+.carta.encontrada .carta-interna {
+  transform: rotateY(180deg);
+}
+
+.carta-frente,
+.carta-verso {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 10px;
+  box-shadow: var(--sombra);
+  overflow: hidden;
+}
+
+/* Verso fechado */
+.carta-verso {
+  background: var(--cor-verso-carta);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  font-weight: bold;
+}
+
+/* Frente com a foto do cão */
+.carta-frente {
+  background: #fff;
+  transform: rotateY(180deg);
+}
+
+.carta-frente img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.carta.encontrada .carta-frente {
+  outline: 3px solid var(--cor-sucesso);
+}
+
+.acoes-rodape {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* Modal de Fim de Jogo e Avatares */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 100;
+}
+
+.modal-conteudo {
+  background: #fff;
+  padding: 24px;
+  border-radius: 14px;
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.pontuacao-destaque { font-size: 1.2rem; margin: 12px 0; color: var(--cor-primaria); }
+
+.form-recorde {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  background: #f8fafc;
+  padding: 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+}
+
+.form-recorde input {
+  padding: 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-size: 1rem;
+}
+
+.avatares-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.avatar-opcao {
+  font-size: 1.6rem;
+  padding: 8px;
+  border: 2px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  text-align: center;
+}
+
+.avatar-opcao.selecionado {
+  border-color: var(--cor-primaria);
+  background: #dbeafe;
+}
+
+.modal-botoes { display: flex; justify-content: center; gap: 10px; }
+
+.tempo-destaque {
+  font-size: 0.95rem;
+  color: #475569;
+  margin-bottom: 14px;
+}
+
+
+/* Confetes leves */
+.confete {
+  position: fixed;
+  top: -10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  z-index: 200;
+  pointer-events: none;
+  animation: cair 2.8s linear forwards;
+}
+
+@keyframes cair {
+  to { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}
+
