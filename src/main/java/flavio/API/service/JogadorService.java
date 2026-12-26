@@ -2,6 +2,7 @@ package flavio.API.service;
 
 import flavio.API.dto.JogadorPerfilDTO;
 import flavio.API.dto.JogadorPinRequest;
+import flavio.API.dto.AtualizarPerfilRequest;
 import flavio.API.model.Jogador;
 import flavio.API.repository.JogadorRepository;
 import lombok.RequiredArgsConstructor;
@@ -11,6 +12,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.time.ZoneId;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
