@@ -53,4 +53,40 @@ public class JogadorService {
             return new JogadorPerfilDTO(jogador.getId(), jogador.getNome(), jogador.getAvatar());
         }
     }
+
+    @Transactional
+    public JogadorPerfilDTO atualizarPerfil(UUID id, AtualizarPerfilRequest req) {
+        Jogador jogador = jogadorRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Perfil não encontrado."));
+
+        if (!passwordEncoder.matches(req.pinAtual(), jogador.getPinHash())) {
+            throw new IllegalArgumentException("PIN incorreto.");
+        }
+
+        String nomeLimpo = req.novoNome().trim();
+        var outroComMesmoNome = jogadorRepository.findByNomeNormalizado(nomeLimpo);
+        if (outroComMesmoNome.isPresent() && !outroComMesmoNome.get().getId().equals(id)) {
+            throw new IllegalArgumentException("Este nome já está sendo usado por outro jogador.");
+        }
+
+        jogador.setNome(nomeLimpo);
+        jogador.setAvatar(req.novoAvatar().trim());
+        Jogador atualizado = jogadorRepository.save(jogador);
+
+        return new JogadorPerfilDTO(atualizado.getId(), atualizado.getNome(), atualizado.getAvatar());
+    }
+
+    @Transactional
+    public void excluirConta(UUID id, String pinAtual) {
+        Jogador jogador = jogadorRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Perfil não encontrado."));
+
+        if (pinAtual == null || !passwordEncoder.matches(pinAtual, jogador.getPinHash())) {
+            throw new IllegalArgumentException("PIN incorreto.");
+        }
+
+        // O banco já está configurado com ON DELETE SET NULL em games.ranking_jogos
+        jogadorRepository.delete(jogador);
+    }
+
 }
