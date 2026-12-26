@@ -451,27 +451,14 @@ function verificarFimDeJogo() {
 }
 
 
-
-
 function abrirModalFim(venceu, mensagem) {
-  if (perfilAtual) {
-  document.getElementById("input-nome").value = perfilAtual.nome;
-  document.getElementById("input-nome").readOnly = true;
-  document.getElementById("input-pin-recorde").parentElement?.classList.remove("oculto");
-  document.getElementById("input-pin-recorde").classList.add("oculto");
-} else {
-  document.getElementById("input-nome").value = "";
-  document.getElementById("input-nome").readOnly = false;
-  document.getElementById("input-pin-recorde").value = "";
-  document.getElementById("input-pin-recorde").classList.remove("oculto");
-}
   estado.bloqueado = true;
   estado.completouDesafio = venceu;
+
   document.getElementById("modal-titulo").textContent = venceu ? "🎉 Parabéns, você venceu!" : "😢 Fim de Jogo";
   document.getElementById("modal-descricao").textContent = mensagem;
   document.getElementById("modal-pontos").textContent = estado.pontos;
 
-  // Exibe o tempo oficial de desempate apenas se completou o desafio
   const modalTempoEl = document.getElementById("modal-tempo");
   if (venceu) {
     modalTempoEl.textContent = `⏱️ Tempo de conclusão: ${estado.tempoDecorridoSeg.toFixed(1)}s`;
@@ -480,10 +467,34 @@ function abrirModalFim(venceu, mensagem) {
     modalTempoEl.classList.add("oculto");
   }
 
-  // Formulário sempre visível ao fim da partida (vitória ou derrota)
+  const inputNome = document.getElementById("input-nome");
+  const inputPin = document.getElementById("input-pin-recorde");
+  const labelPin = document.querySelector("label[for='input-pin-recorde']");
+  const seletorAvatares = document.getElementById("seletor-avatares");
+
+  if (perfilAtual) {
+    // Sincroniza e trava o avatar e nome do perfil logado para evitar troca acidental
+    estado.avatarSelecionado = perfilAtual.avatar;
+    renderizarSeletorAvatares();
+    inputNome.value = perfilAtual.nome;
+    inputNome.readOnly = true;
+    inputPin.classList.add("oculto");
+    if (labelPin) labelPin.classList.add("oculto");
+    seletorAvatares.style.pointerEvents = "none";
+    seletorAvatares.style.opacity = "0.75";
+  } else {
+    renderizarSeletorAvatares();
+    inputNome.value = "";
+    inputNome.readOnly = false;
+    inputPin.value = "";
+    inputPin.classList.remove("oculto");
+    if (labelPin) labelPin.classList.remove("oculto");
+    seletorAvatares.style.pointerEvents = "auto";
+    seletorAvatares.style.opacity = "1";
+  }
+
   document.getElementById("form-recorde").classList.remove("oculto");
   document.getElementById("modal-fim").classList.remove("oculto");
-
 }
 
 
@@ -505,6 +516,107 @@ function renderizarSeletorAvatares() {
     container.appendChild(btn);
   });
 }
+
+//Modal Controle de edição de jogador e de exclusão de perfil
+let avatarEdicaoSelecionado = null;
+
+function abrirModalPerfil() {
+  if (!perfilAtual) return;
+  document.getElementById("edit-nome").value = perfilAtual.nome;
+  document.getElementById("edit-pin").value = "";
+  avatarEdicaoSelecionado = perfilAtual.avatar;
+
+  const container = document.getElementById("edit-seletor-avatares");
+  container.innerHTML = "";
+  AVATARES_DISPONIVEIS.forEach(avatar => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `avatar-opcao ${avatar.id === avatarEdicaoSelecionado ? "selecionado" : ""}`;
+    btn.textContent = avatar.valor;
+    btn.onclick = () => {
+      avatarEdicaoSelecionado = avatar.id;
+      container.querySelectorAll(".avatar-opcao").forEach(el => el.classList.remove("selecionado"));
+      btn.classList.add("selecionado");
+    };
+    container.appendChild(btn);
+  });
+
+  document.getElementById("modal-perfil").classList.remove("oculto");
+}
+
+function fecharModalPerfil() {
+  document.getElementById("modal-perfil").classList.add("oculto");
+}
+
+async function salvarAlteracoesPerfil(evento) {
+  evento.preventDefault();
+  if (!perfilAtual) return;
+
+  const novoNome = document.getElementById("edit-nome").value.trim();
+  const pinAtual = document.getElementById("edit-pin").value.trim();
+
+  try {
+    const resp = await fetch(`${API_JOGADORES_URL}/${perfilAtual.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        pinAtual,
+        novoNome,
+        novoAvatar: avatarEdicaoSelecionado
+      })
+    });
+    const dados = await resp.json();
+
+    if (!resp.ok) {
+      alert(dados.erro || "Não foi possível atualizar o perfil.");
+      return;
+    }
+
+    perfilAtual = dados;
+    localStorage.setItem("memoria_perfil", JSON.stringify(perfilAtual));
+    atualizarBarraPerfil();
+    fecharModalPerfil();
+    alert("Perfil atualizado com sucesso!");
+  } catch (e) {
+    alert("Erro de comunicação ao atualizar perfil.");
+  }
+}
+
+async function confirmarExclusaoConta() {
+  if (!perfilAtual) return;
+  const pinAtual = document.getElementById("edit-pin").value.trim();
+
+  if (!/^\d{4}$/.test(pinAtual)) {
+    alert("Digite seu PIN de 4 dígitos no campo acima para confirmar a exclusão.");
+    document.getElementById("edit-pin").focus();
+    return;
+  }
+
+  if (!confirm(`Tem certeza que deseja excluir permanentemente o perfil "${perfilAtual.nome}"?`)) {
+    return;
+  }
+
+  try {
+    const resp = await fetch(`${API_JOGADORES_URL}/${perfilAtual.id}?pin=${encodeURIComponent(pinAtual)}`, {
+      method: "DELETE"
+    });
+
+    if (!resp.ok) {
+      const dados = await resp.json();
+      alert(dados.erro || "PIN incorreto ou erro ao excluir conta.");
+      return;
+    }
+
+    sairPerfil();
+    fecharModalPerfil();
+    alert("Conta excluída com sucesso.");
+  } catch (e) {
+    alert("Erro ao tentar excluir a conta.");
+  }
+}
+
+
+
 
 
 // Gancho pronto para o Passo 2 (envio POST para o Spring Boot / Supabase)
