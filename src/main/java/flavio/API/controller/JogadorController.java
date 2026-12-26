@@ -3,6 +3,7 @@ package flavio.API.controller;
 import flavio.API.dto.JogadorPerfilDTO;
 import flavio.API.dto.JogadorPinRequest;
 import flavio.API.service.JogadorService;
+import flavio.API.dto.AtualizarPerfilRequest;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/games/jogadores")
