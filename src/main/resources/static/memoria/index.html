@@ -29,12 +29,15 @@
           </small>
         </div>
 
-        <!-- Estado 2: Jogador já identificado -->
-        <div id="perfil-logado" class="oculto" style="display:flex; justify-content:space-between; align-items:center;">
+               <!-- Estado 2: Jogador já identificado -->
+        <div id="perfil-logado" class="oculto" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
           <span>Jogando como: <strong id="perfil-logado-texto"></strong></span>
-          <button type="button" class="btn btn-pequeno" onclick="sairPerfil()">Trocar jogador</button>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn btn-pequeno" onclick="abrirModalPerfil()">⚙️ Meu Perfil</button>
+            <button type="button" class="btn btn-pequeno" onclick="sairPerfil()">Sair</button>
+          </div>
         </div>
-      </div>
+
 
       
 
@@ -129,6 +132,35 @@
         </div>
       </div>
     </div>
+
+    <!-- ==================== MODAL DE GERENCIAMENTO DE PERFIL ==================== -->
+    <div id="modal-perfil" class="modal oculto">
+      <div class="modal-conteudo">
+        <h2>⚙️ Gerenciar Perfil</h2>
+        <p class="subtitulo" style="margin-bottom:12px;">Altere seu nome, avatar ou exclua sua conta</p>
+
+        <form id="form-editar-perfil" class="form-recorde" onsubmit="salvarAlteracoesPerfil(event)">
+          <label for="edit-nome">Nome ou apelido:</label>
+          <input type="text" id="edit-nome" maxlength="30" required>
+
+          <label>Escolha seu avatar:</label>
+          <div id="edit-seletor-avatares" class="avatares-grid"></div>
+
+          <label for="edit-pin">Confirme seu PIN atual (4 dígitos):</label>
+          <input type="password" id="edit-pin" maxlength="4" inputmode="numeric" pattern="\d{4}" placeholder="••••" required>
+
+          <button type="submit" class="btn btn-primario">💾 Salvar Alterações</button>
+        </form>
+
+        <div class="modal-botoes" style="justify-content: space-between; margin-top: 12px;">
+          <button type="button" class="btn btn-pequeno" style="background:#fee2e2; color:#b91c1c;" onclick="confirmarExclusaoConta()">
+            🗑️ Excluir Conta
+          </button>
+          <button type="button" class="btn btn-pequeno" onclick="fecharModalPerfil()">Fechar</button>
+        </div>
+      </div>
+    </div>
+
 
   </main>
 
