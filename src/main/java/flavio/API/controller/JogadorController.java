@@ -43,4 +43,29 @@ public class JogadorController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("erro", e.getMessage()));
         }
     }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Atualiza nome e avatar do perfil mediante confirmação do PIN")
+    public ResponseEntity<?> atualizar(@PathVariable UUID id,
+                                       @RequestBody @Valid AtualizarPerfilRequest request) {
+        try {
+            return ResponseEntity.ok(jogadorService.atualizarPerfil(id, request));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("erro", e.getMessage()));
+        }
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Exclui a conta do jogador mediante confirmação do PIN")
+    public ResponseEntity<?> excluir(@PathVariable UUID id,
+                                     @RequestParam String pin) {
+        try {
+            jogadorService.excluirConta(id, pin);
+            return ResponseEntity.noContent().build();
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("erro", e.getMessage()));
+        }
+    }
+
+
 }
