@@ -20,6 +20,8 @@ public class SecurityConfig {
                     "/",
                     "/index.html",
                     "/teste.html",
+                    "/memoria",
+                    "/memoria/**",
                     "/swagger-ui/**",
                     "/swagger-ui.html",
                     "/v3/api-docs/**",
